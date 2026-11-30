@@ -272,7 +272,7 @@ Put `WizardImage100.bmp` (164×314) in `branding\` to replace the default Welcom
 | `build\generated.iss` | Settings passed to Inno Setup |
 | `build\build.log` | Everything the last build printed, with times, plus the full Inno Setup output (replaced on every run) |
 | `build\size-history.json` | Stats of the last successful build for each build type and compression setting: sizes (used to predict whether the next one fits in a single `Setup.exe`), total time and seconds per step |
-| `build\VulkanCheck.exe` | Helper compiled from `installer\VulkanCheck.cs` |
+| `build\VulkanCheck.exe` | The latest release of [VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) (or the copy in `stored\vulkancheck`) |
 | `output\` | Your installer (`Setup.exe`, plus `.bin` files for a split build) |
 
 ---
@@ -343,7 +343,6 @@ Some antivirus products flag `build.ps1` as malware, move it to quarantine, or l
 |---|---|
 | Downloads files with `Net.WebClient` and turns on TLS 1.2 | "Download and run" scripts use the same calls |
 | Writes `.exe` files to disk and runs the DirectX redistributable silently (`/Q`) | Malware droppers save and silently start payloads |
-| Compiles `installer\VulkanCheck.cs` with the `csc.exe` that ships with Windows | Attackers use built-in Windows tools to avoid detection |
 | Reads uninstall keys in the registry, can run `winget install` | Looks like system reconnaissance and software installation |
 | Deletes temporary files with `-Force` and hides the download progress bar | Looks like an attempt to hide activity |
 
@@ -454,7 +453,7 @@ Setup installs `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder.
 | `SHA-256 mismatch` | The file on the download server changed. Check the project's release page before updating `components.json`. |
 | `SHA-512 mismatch` | The .NET runtime did not match the hash in Microsoft's release feed. Delete `build\cache` and try again. |
 | `Could not read the .NET 8.0 release feed` | No connection to `builds.dotnet.microsoft.com`. The build continues with the fallback version pinned in `components.json`. |
-| `Could not read the latest release on Casqade/bf42plusplus` (or `dege-diosg/dgVoodoo2`) | No connection to `api.github.com`, or its hourly limit for requests without a sign-in was reached. The build continues with the release stored in `stored/bf42pp` (or `stored/dgvoodoo2`). |
+| `Could not read the latest release on Casqade/bf42plusplus` (or `dege-diosg/dgVoodoo2`, `AnomalousNicole/VulkanCheck`) | No connection to `api.github.com`, or its hourly limit for requests without a sign-in was reached. The build continues with the release stored in `stored/bf42pp` (or `stored/dgvoodoo2`, `stored/vulkancheck`). |
 | Antivirus warning about the dgVoodoo2 zip | Some antivirus products flag tools inside the dgVoodoo2 release (a false positive). The build handles that archive in memory and never saves it (`"cache": false`); only `D3D8.dll` is used. |
 | Antivirus quarantines or locks `build.ps1` (for example Bitdefender `Heur.BZC.PZQ.Boxter.*`) | A false positive caused by what the script has to do. See [Antivirus and build.ps1](#antivirus-and-buildps1). |
 | "Access denied" on a file in `build\` | Antivirus is scanning a new file. Run the build again; the script already retries for 30 seconds. |
@@ -487,10 +486,9 @@ BF1942-Installer/
 ├── components.json           # Pinned component versions, URLs and SHA-256
 ├── installer/
 │   ├── BF1942-Installer.iss  # Inno Setup script
-│   ├── VulkanCheck.cs        # DXVK capability check (compiled by build.ps1)
 │   └── BF1942Options/        # Battlefield 1942 Options (git submodule: BF1942-Installer-Options)
 ├── components/               # Config files (+ LGPL audio libraries) copied into the install
-├── stored/                   # The newest BF42++ dsound.dll and dgVoodoo2 D3D8.dll a build got, used when GitHub can't give the latest
+├── stored/                   # The newest BF42++ dsound.dll, dgVoodoo2 D3D8.dll and VulkanCheck.exe a build got, used when GitHub can't give the latest
 ├── extras/                   # Optional files with no official download
 ├── branding/                 # Your optional artwork (git-ignored)
 └── docs/

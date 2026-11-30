@@ -13,7 +13,7 @@ flowchart LR
     D --> S[Stage<br/>build\deps\&lt;id&gt;]
     C[components\&lt;id&gt;\] --> S
     E[extras\] --> G
-    V[VulkanCheck.cs] --> VC[csc /platform:x86<br/>build\VulkanCheck.exe]
+    V[VulkanCheck latest release<br/>github.com/AnomalousNicole/VulkanCheck] --> VC[build\VulkanCheck.exe]
     M[docs\manual\*.html] --> P[Edge --print-to-pdf<br/>build\manual]
     AP[installer\BF1942Options<br/>submodule] --> OP[dotnet publish<br/>build\options]
     S --> G[build\generated.iss]
@@ -37,7 +37,7 @@ flowchart LR
 
    Afterwards, `components\<id>\*` (the tracked configs and the LGPL libraries) is copied over the staged files. Ids in `exclude` are skipped; excluding a required component, or a component another one `requires`, stops the build.
 4. **Extras.** Each path listed under `extras` in `components.json` is looked up in `extras\`. A file that differs from the tested SHA-256 produces a warning but is still used.
-5. **VulkanCheck.** It is compiled with the .NET Framework 4 `csc.exe` (x86) whenever the source is newer than the exe.
+5. **VulkanCheck.** `VulkanCheck.exe` is built and released in its own repository, [AnomalousNicole/VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) (.NET 11, Native AOT, 32-bit, needs no .NET installed). Every build downloads its latest release, checks it against the SHA-256 GitHub lists and stores it in `stored\vulkancheck` (with `version.txt`) as the copy to fall back on, like BF42++. Its version shows in the file's Properties in File Explorer; a newer standalone BF1942 Options replaces an older `VulkanCheck.exe` in a game folder by it, and the VulkanCheck release script refuses a version that isn't higher than the last release.
 6. **`build\generated.iss`.** This file holds the settings (`AppIdGuid`, `InstallerTitle`, `ServerAddress`, …) plus these defines for every component:
    - `Has_<id>` (0/1)
    - `Ver_<id>`
@@ -55,7 +55,7 @@ Everything that depends on an optional component is wrapped in `#if Has_<id>` in
 
 **Packaging (`-Package7z`).** After the compile, `build.ps1` packs `Setup.exe` and any `.bin` slices into `output\<OutputBase>.7z` with `7z a -t7z -mx=<level>`, storing them as they are by default (`-PackageLevel 0`). A level above 0 adds `-m0=lzma2 -mmt=on`; on a 1.87 GB release build `-mx=9` took 69 s against 1.6 s for store and saved 0.01%, because the payload is already LZMA2-compressed. `-PackageVolumeSize` adds `-v<size>`, so the output becomes `<OutputBase>.7z.001`, `.002`, ... and every volume is listed with its own SHA-256. Both options imply `-Package7z`. 7-Zip is looked up **before** the compile, so a long build cannot fail at the last step: an installed `7z.exe` (`PATH`, `HKLM`/`HKCU` `SOFTWARE\7-Zip` `Path`, `%ProgramFiles%\7-Zip`) is preferred, otherwise the standalone `7zr.exe` from the `tools` entry in `components.json` is downloaded into `build\tools` and checked against its pinned SHA-256. The loose output files are kept; the archive's size and SHA-256 are printed and logged.
 
-**Antivirus.** Downloading files, writing and silently running executables, compiling with `csc.exe`, reading the registry and force-deleting temporary files are all normal for this build, but together they match heuristics for malicious PowerShell. Some products (for example Bitdefender, `Heur.BZC.PZQ.Boxter.*`) therefore quarantine `build.ps1`, most often right after it has been created or changed. When you change the script, avoid adding more of these patterns than you need, and keep downloads pinned by SHA-256. See [Antivirus and build.ps1](../README.md#antivirus-and-buildps1) in the README for what users should do.
+**Antivirus.** Downloading files, writing and silently running executables, reading the registry and force-deleting temporary files are all normal for this build, but together they match heuristics for malicious PowerShell. Some products (for example Bitdefender, `Heur.BZC.PZQ.Boxter.*`) therefore quarantine `build.ps1`, most often right after it has been created or changed. When you change the script, avoid adding more of these patterns than you need, and keep downloads pinned by SHA-256. See [Antivirus and build.ps1](../README.md#antivirus-and-buildps1) in the README for what users should do.
 
 ---
 

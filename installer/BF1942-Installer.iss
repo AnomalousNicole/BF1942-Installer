@@ -2,7 +2,7 @@
 ; https://github.com/AnomalousNicole/BF1942-Installer
 ;
 ; Do not compile this file directly - run build.ps1 from the repository root.
-; build.ps1 downloads the components, compiles VulkanCheck.exe and writes build\generated.iss
+; build.ps1 downloads the components and VulkanCheck.exe (github.com/AnomalousNicole/VulkanCheck) and writes build\generated.iss
 ; (your settings from config.json + component versions from components.json), included below.
 
 #if Ver < EncodeVer(7, 0, 0)

@@ -13,7 +13,8 @@
        stored\dgvoodoo2, and used when GitHub can't give the latest one.
     3. Stages the components in build\deps (downloads + the tracked files in components\).
     4. Detects the optional files you placed in extras\ (Punkbuster42, fonts, ...).
-    5. Compiles the VulkanCheck helper and writes build\generated.iss.
+    5. Downloads VulkanCheck.exe, the graphics card check, from the latest release on
+       github.com/AnomalousNicole/VulkanCheck (stored in stored\vulkancheck like BF42++), and writes build\generated.iss.
     6. Prints the guides in docs\manual (the troubleshooting guide) to PDF in build\manual with Microsoft Edge,
        and publishes BF1942 Options (installer\BF1942Options, a git submodule), the app that turns the fixes on and off after
        install, to build\options with the .NET 11 SDK.
@@ -891,18 +892,29 @@ if ($Package7z -and -not $DownloadOnly) {
 # ---------------------------------------------------------------------------------------------
 # 5. VulkanCheck helper
 # ---------------------------------------------------------------------------------------------
-Write-Step 'VulkanCheck helper'
-$vkSrc = Join-Path $Root 'installer\VulkanCheck.cs'
+Write-Step 'VulkanCheck helper (the latest release on GitHub, or the copy stored in stored\vulkancheck)'
+# VulkanCheck.exe is built in its own repository (github.com/AnomalousNicole/VulkanCheck). Every build ships its latest
+# release, checked against the SHA-256 GitHub lists, and stores it in stored\vulkancheck as the copy to fall back on.
+$vkRepo = 'AnomalousNicole/VulkanCheck'
 $vkExe = Join-Path $BuildDir 'VulkanCheck.exe'
-if (-not (Test-Path -LiteralPath $vkExe) -or (Get-Item -LiteralPath $vkSrc).LastWriteTimeUtc -gt (Get-Item -LiteralPath $vkExe).LastWriteTimeUtc) {
-    $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
-    if (-not (Test-Path $csc)) { Stop-Build ".NET Framework 4 compiler not found: $csc" }
-    & $csc /nologo /optimize+ /platform:x86 /target:exe "/out:$vkExe" $vkSrc
-    if ($LASTEXITCODE -ne 0) { Stop-Build 'VulkanCheck.cs failed to compile.' }
-    Write-Good 'Compiled build\VulkanCheck.exe'
-} else {
-    Write-Info 'build\VulkanCheck.exe is up to date'
+$vkBytes = $null
+$vkLatest = Resolve-GitHubRelease ([pscustomobject]@{ githubLatest = $vkRepo; asset = 'VulkanCheck.exe' }) 'vulkancheck'
+if ($vkLatest) { $vkBytes = Get-Download $vkLatest.url $vkLatest.fileName $vkLatest.sha256 $false $null -NoStop }
+if ($vkBytes -and -not (Test-X86Program $vkBytes)) {
+    Write-Note "VulkanCheck.exe of $($vkLatest.version) is not a 32-bit Windows program file"
+    $vkBytes = $null
 }
+if ($vkBytes) {
+    $vkVersion = $vkLatest.version
+    Save-StoredFile 'stored\vulkancheck' 'VulkanCheck.exe' $vkVersion $vkRepo (Get-BytesSha256 $vkBytes) $vkBytes
+    Write-Good "+ VulkanCheck $vkVersion (latest release on $vkRepo, SHA-256 from GitHub)"
+} else {
+    $copy = Get-StoredFile 'stored\vulkancheck' 'VulkanCheck.exe'
+    $vkBytes = $copy.bytes
+    $vkVersion = $copy.version
+    Write-Note "Using VulkanCheck $vkVersion, stored in stored\vulkancheck, instead of the latest release"
+}
+[IO.File]::WriteAllBytes($vkExe, $vkBytes)
 
 # ---------------------------------------------------------------------------------------------
 # 6. build\generated.iss (settings + versions for the Inno Setup script)
@@ -980,10 +992,12 @@ foreach ($c in $manifest.components) {
 foreach ($e in $manifest.extras) { Add-Define "Has_$($e.id)" ([bool]$extrasFound.ContainsKey($e.id)) }
 
 # The versions of the fixes, which BF1942 Options shows. Setup puts this file in {app}\Options, the library, and a
-# standalone BF1942 Options (-Standalone) has it in its own library.
+# standalone BF1942 Options (-Standalone) has it in its own library. A newer standalone copy compares them with a game
+# folder's to offer its newer releases (Update): Borderless1942's only when the build included it.
 $versionsFile = Join-Path $BuildDir 'versions.json'
 $versions = [ordered]@{}
-foreach ($v in @(@('VerBF42PP', 'bf42pp'), @('VerDXVK', 'dxvk'), @('VerDgVoodoo2', 'dgvoodoo2'))) {
+foreach ($v in @(@('VerBF42PP', 'bf42pp'), @('VerDXVK', 'dxvk'), @('VerDgVoodoo2', 'dgvoodoo2'), @('VerBorderless1942', 'borderless1942'))) {
+    if ($v[1] -eq 'borderless1942' -and -not $included.ContainsKey('borderless1942')) { continue }
     $versions[$v[0]] = [string](@($manifest.components | Where-Object { $_.id -eq $v[1] })[0].version)
 }
 [IO.File]::WriteAllText($versionsFile, ($versions | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
