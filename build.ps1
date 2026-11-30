@@ -734,12 +734,15 @@ Write-Step 'Components'
 $manifest = Get-Content -LiteralPath (Join-Path $Root 'components.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 New-Item -ItemType Directory -Force -Path $CacheDir, $DepsDir | Out-Null
 
-# DXVK 2.7.1 is the newest release that works with Battlefield 1942 - never build with another version
-$DxvkVersion = '2.7.1'
-$dxvk = @($manifest.components | Where-Object { $_.id -eq 'dxvk' })
-if ($dxvk.Count -ne 1 -or $dxvk[0].version.TrimStart('v') -ne $DxvkVersion -or
-    @($dxvk[0].downloads | Where-Object { $_.url -notlike "*/v$DxvkVersion/*" }).Count -gt 0) {
-    Stop-Build "components.json must use DXVK $DxvkVersion - newer DXVK releases do not work with Battlefield 1942."
+# DXVK 3.2 is the release tested with Battlefield 1942 (3.0 to 3.1.1 crash it on AMD), and DXVK 2.7.1 ("dxvk2") is for
+# graphics cards whose driver can't run 3.x - never build with other versions
+foreach ($lock in @(@('dxvk', '3.2', 'other DXVK releases are untested with Battlefield 1942, and 3.0 to 3.1.1 crash it on AMD'),
+                    @('dxvk2', '2.7.1', 'it is the DXVK for graphics cards whose driver cannot run DXVK 3.x'))) {
+    $dxvk = @($manifest.components | Where-Object { $_.id -eq $lock[0] })
+    if ($dxvk.Count -ne 1 -or $dxvk[0].version.TrimStart('v') -ne $lock[1] -or
+        @($dxvk[0].downloads | Where-Object { $_.url -notlike "*/v$($lock[1])/*" }).Count -gt 0) {
+        Stop-Build "components.json must use DXVK $($lock[1]) for ""$($lock[0])"" - $($lock[2])."
+    }
 }
 
 # An id that matches nothing (a typo, or a Setup component name such as "borderless") would ship the component anyway
@@ -916,6 +919,13 @@ if ($vkBytes) {
 }
 [IO.File]::WriteAllBytes($vkExe, $vkBytes)
 
+# Setup and BF1942 Options run VulkanCheck with --dxvk2, which came with 1.4. An older one ignores it and answers for
+# DXVK 2.7.1, so its "0" would put DXVK 3.x on graphics cards that can't run it (AMD RX 400/500, RX Vega)
+$vkInfo = (Get-Item -LiteralPath $vkExe).VersionInfo
+if ((New-Object Version $vkInfo.FileMajorPart, $vkInfo.FileMinorPart) -lt [version]'1.4') {
+    Stop-Build "VulkanCheck $vkVersion is too old: DXVK 3.x needs VulkanCheck 1.4 or later (--dxvk2). Release VulkanCheck 1.4 first (build.ps1 -Release in github.com/AnomalousNicole/VulkanCheck)."
+}
+
 # ---------------------------------------------------------------------------------------------
 # 6. build\generated.iss (settings + versions for the Inno Setup script)
 # ---------------------------------------------------------------------------------------------
@@ -996,7 +1006,7 @@ foreach ($e in $manifest.extras) { Add-Define "Has_$($e.id)" ([bool]$extrasFound
 # folder's to offer its newer releases (Update): Borderless1942's only when the build included it.
 $versionsFile = Join-Path $BuildDir 'versions.json'
 $versions = [ordered]@{}
-foreach ($v in @(@('VerBF42PP', 'bf42pp'), @('VerDXVK', 'dxvk'), @('VerDgVoodoo2', 'dgvoodoo2'), @('VerBorderless1942', 'borderless1942'))) {
+foreach ($v in @(@('VerBF42PP', 'bf42pp'), @('VerDXVK', 'dxvk'), @('VerDXVK2', 'dxvk2'), @('VerDgVoodoo2', 'dgvoodoo2'), @('VerBorderless1942', 'borderless1942'))) {
     if ($v[1] -eq 'borderless1942' -and -not $included.ContainsKey('borderless1942')) { continue }
     $versions[$v[0]] = [string](@($manifest.components | Where-Object { $_.id -eq $v[1] })[0].version)
 }
@@ -1143,6 +1153,8 @@ if ($Standalone) {
     Add-ToLibrary 'BF42++'    (Get-DepFiles 'bf42pp')
     Add-ToLibrary 'DSOAL'     (Get-DepFiles 'hrtf' '*.txt')
     Add-ToLibrary 'DXVK'      (Get-DepFiles 'dxvk')
+    # DXVK 2.7.1 uses DXVK 3.x's dxvk.conf (2.7.1 ignores the options it doesn't know)
+    Add-ToLibrary 'DXVK2'     (@(Get-DepFiles 'dxvk2') + @(Join-Path $DepsDir 'dxvk\dxvk.conf'))
     Add-ToLibrary 'dgVoodoo2' (Get-DepFiles 'dgvoodoo2')
     if ($included.ContainsKey('borderless1942')) { Add-ToLibrary 'Borderless1942' (Join-Path $DepsDir 'borderless1942\Borderless1942.exe') }
     if ($included.ContainsKey('bobsiren')) { Add-ToLibrary 'Battle of Britain disable siren' (Join-Path $DepsDir 'bobsiren\Battle_of_Britain.rfa') }
@@ -1192,7 +1204,7 @@ if ($Standalone) {
     Write-Info ("Size:    {0:N0} bytes" -f $zipItem.Length)
     Write-Info ("SHA-256: {0}" -f (Get-Sha256 $zip))
     # For the release notes: BF42++ and dgVoodoo2 are the latest releases (or the stored copies, warned about above)
-    Write-Info ("Fixes:   BF42++ {0}, DXVK {1}, dgVoodoo2 {2}" -f $versions['VerBF42PP'], $versions['VerDXVK'], $versions['VerDgVoodoo2'])
+    Write-Info ("Fixes:   BF42++ {0}, DXVK {1} and {2}, dgVoodoo2 {3}" -f $versions['VerBF42PP'], $versions['VerDXVK'], $versions['VerDXVK2'], $versions['VerDgVoodoo2'])
     Write-Info 'Players extract it anywhere, run BF1942 Options.exe, pick their game folder with Browse... and click Set up.'
     Write-Log @('', "Built $zip")
     exit 0

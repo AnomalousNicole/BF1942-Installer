@@ -15,7 +15,7 @@ Open an issue and include:
 
 ## Updating a bundled component
 
-**Don't update DXVK.** It is locked to 2.7.1, the newest release that works with Battlefield 1942, and `build.ps1` rejects any other version.
+**Don't update DXVK without testing it.** It is locked to 3.2, the release tested with Battlefield 1942 (3.0 to 3.1.1 crash the game on AMD graphics cards), `dxvk2` is locked to 2.7.1 for graphics cards that can't run 3.x, and `build.ps1` rejects any other version.
 
 1. Edit its entry in `components.json`: `version`, the download `url`, `fileName` and `sha256`.
 2. Get the SHA-256 of the new file:

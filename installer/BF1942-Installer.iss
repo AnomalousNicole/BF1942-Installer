@@ -43,7 +43,7 @@
 #endif
 
 ; ---- Welcome page list of included community tools ----
-#define WelcomeTools "%n  • BF42++ " + Ver_bf42pp + " by uuuzbf, Casqade and sila-skandia%n  • DXVK " + Ver_dxvk + " by Philip Rebohle (doitsujin)%n  • dgVoodoo2 " + Ver_dgvoodoo2 + " by Dege (dege-diosg)%n  • DSOAL + OpenAL Soft by Chris Robinson (kcat)"
+#define WelcomeTools "%n  • BF42++ " + Ver_bf42pp + " by uuuzbf, Casqade and sila-skandia%n  • DXVK " + Ver_dxvk + " and " + Ver_dxvk2 + " by Philip Rebohle (doitsujin)%n  • dgVoodoo2 " + Ver_dgvoodoo2 + " by Dege (dege-diosg)%n  • DSOAL + OpenAL Soft by Chris Robinson (kcat)"
 #if Has_borderless1942
   #define WelcomeTools WelcomeTools + "%n  • Borderless1942 " + Ver_borderless1942 + " by Turnerj, LANCommander and Nicole"
 #endif
@@ -62,7 +62,10 @@
   #define CreatedLine ""
 #endif
 
-#pragma message "BF42++ " + Ver_bf42pp + " | DXVK " + Ver_dxvk + " | dgVoodoo2 " + Ver_dgvoodoo2 + " | VC++ " + VCVer
+; Which graphics cards DXVK suits, where Setup has to ask because its check couldn't run
+#define DxvkHint "recommended for NVIDIA GeForce GTX 750/900 or newer, AMD Radeon RX 5000 or newer and Intel Iris Xe or Arc, with up-to-date drivers"
+
+#pragma message "BF42++ " + Ver_bf42pp + " | DXVK " + Ver_dxvk + " | DXVK (older graphics cards) " + Ver_dxvk2 + " | dgVoodoo2 " + Ver_dgvoodoo2 + " | VC++ " + VCVer
 
 [Setup]
 AppId={{{#AppIdGuid}}
@@ -129,7 +132,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 Name: "game"; Description: "Battlefield 1942 + The Road to Rome + Secret Weapons of WWII"; Types: recommended custom; Flags: fixed
 Name: "required"; Description: "Required fixes (always installed)"; Types: recommended custom; Flags: fixed
 Name: "required\bf42pp"; Description: "BF42++ {#Ver_bf42pp} (uuuzbf, Casqade, sila-skandia)"; Types: recommended custom; Flags: fixed
-Name: "required\renderer"; Description: "DXVK {#Ver_dxvk} (auto-detected) or dgVoodoo2 {#Ver_dgvoodoo2} fallback"; Types: recommended custom; Flags: fixed
+Name: "required\renderer"; Description: "DXVK {#Ver_dxvk} (auto-detected), DXVK {#Ver_dxvk2} for older graphics cards, or dgVoodoo2 {#Ver_dgvoodoo2} fallback"; Types: recommended custom; Flags: fixed
 Name: "required\hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: recommended custom; Flags: fixed
 Name: "required\directx"; Description: "DirectX End-User Runtime (June 2010) (only if missing)"; Types: recommended custom; Flags: fixed
 Name: "required\vcredist"; Description: "Visual C++ Redistributable x86 {#VCVer} (only if missing)"; Types: recommended custom; Flags: fixed
@@ -193,7 +196,7 @@ Name: "skipintro"; Description: "Skip the intro videos (adds +restart 1 to the s
 Name: "playername"; Description: "Set your player name (creates a game profile with your name)"; GroupDescription: "Game options:"; Flags: unchecked
 
 [Files]
-; Helper used to decide between DXVK and dgVoodoo2 (Setup runs it from {tmp}; BF1942 Options' copy is installed below)
+; Helper used to decide between DXVK {#Ver_dxvk}, DXVK {#Ver_dxvk2} and dgVoodoo2 (Setup runs it from {tmp}; BF1942 Options' copy is installed below)
 Source: "{#BuildDir}\VulkanCheck.exe"; Flags: dontcopy
 
 ; Base game (the Tools folder is not shipped - DirectX/DirectPlay are handled by the installer)
@@ -224,6 +227,9 @@ Source: "{#BuildDir}\programs.json"; DestDir: "{app}\Options\Programs"; Flags: i
 Source: "{#Deps}\bf42pp\*"; DestDir: "{app}\Options\BF42++"; Flags: ignoreversion
 Source: "{#Deps}\hrtf\*"; Excludes: "*.txt"; DestDir: "{app}\Options\DSOAL"; Flags: ignoreversion
 Source: "{#Deps}\dxvk\*"; DestDir: "{app}\Options\DXVK"; Flags: ignoreversion
+; DXVK 2.7.1 uses the same dxvk.conf as DXVK 3.x (2.7.1 ignores the options it doesn't know)
+Source: "{#Deps}\dxvk2\*"; Excludes: "*.dxvk-cache,dxvk.conf"; DestDir: "{app}\Options\DXVK2"; Flags: ignoreversion
+Source: "{#Deps}\dxvk\dxvk.conf"; DestDir: "{app}\Options\DXVK2"; Flags: ignoreversion
 Source: "{#Deps}\dgvoodoo2\*"; DestDir: "{app}\Options\dgVoodoo2"; Flags: ignoreversion
 #if Has_borderless1942
 Source: "{#Deps}\borderless1942\Borderless1942.exe"; DestDir: "{app}\Options\Borderless1942"; Check: IsWin64; Flags: ignoreversion
@@ -268,10 +274,12 @@ Source: "{#Deps}\bf42pp\bf42++.ini"; DestDir: "{app}"; Components: required\bf42
 Source: "{#Deps}\hrtf\alsoft.ini"; DestDir: "{app}"; Components: required\hrtf; Flags: onlyifdoesntexist
 Source: "{#Deps}\hrtf\*.txt"; DestDir: "{app}\Licenses"; Components: required\hrtf; Flags: ignoreversion
 Source: "{#Deps}\dxvk\*"; Excludes: "dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK; Flags: ignoreversion
-; The renderer's config file only when missing, so the player's own settings in it stay
-Source: "{#Deps}\dxvk\dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK; Flags: onlyifdoesntexist
-Source: "{#Deps}\dgvoodoo2\*"; Excludes: "dgVoodoo.conf"; DestDir: "{app}"; Components: required\renderer; Check: not UseDXVK; Flags: ignoreversion
-Source: "{#Deps}\dgvoodoo2\dgVoodoo.conf"; DestDir: "{app}"; Components: required\renderer; Check: not UseDXVK; Flags: onlyifdoesntexist
+Source: "{#Deps}\dxvk2\*"; Excludes: "*.dxvk-cache,dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK2; Flags: ignoreversion
+; The renderer's config file only when missing, so the player's own settings in it stay. AddDxvkConfLines adds the
+; lines a newer dxvk.conf has to the player's older one.
+Source: "{#Deps}\dxvk\dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK or UseDXVK2; Flags: onlyifdoesntexist
+Source: "{#Deps}\dgvoodoo2\*"; Excludes: "dgVoodoo.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDgVoodoo; Flags: ignoreversion
+Source: "{#Deps}\dgvoodoo2\dgVoodoo.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDgVoodoo; Flags: onlyifdoesntexist
 
 ; Redistributables (temporary only)
 Source: "{#Deps}\directx\*"; DestDir: "{tmp}\dxredist"; Components: required\directx; Check: DirectXNeeded; Flags: deleteafterinstall
@@ -342,6 +350,7 @@ Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "WholeFolder"
 ; Read by BF1942 Options: the versions it shows, and whether its shortcuts skip the intro
 Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "VerBF42PP"; ValueData: "{#Ver_bf42pp}"; Flags: uninsdeletekey
 Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "VerDXVK"; ValueData: "{#Ver_dxvk}"; Flags: uninsdeletekey
+Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "VerDXVK2"; ValueData: "{#Ver_dxvk2}"; Flags: uninsdeletekey
 Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "VerDgVoodoo2"; ValueData: "{#Ver_dgvoodoo2}"; Flags: uninsdeletekey
 Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "SkipIntro"; ValueData: "1"; Tasks: skipintro; Flags: uninsdeletekey
 Root: HKLM32; Subkey: "{#StateKey}"; ValueType: string; ValueName: "SkipIntro"; ValueData: "0"; Tasks: not skipintro; Flags: uninsdeletekey
@@ -418,8 +427,9 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile
 
 [InstallDelete]
 ; Installing over an earlier install with DXVK: its d3d9.dll goes first, so it doesn't stay next to dgVoodoo2 (d3d8.dll
-; is replaced). dxvk.conf and dgVoodoo.conf stay with the player's settings: each fix reads only its own
-Type: files; Name: "{app}\d3d9.dll"; Check: not UseDXVK
+; is replaced, and with either DXVK both are). dxvk.conf and dgVoodoo.conf stay with the player's settings: each fix
+; reads only its own
+Type: files; Name: "{app}\d3d9.dll"; Check: UseDgVoodoo
 ; Setup installed BF42++'s bf42++BlackScreen.exe until v2.1. Only the bf42++.exe loader uses it, not the dsound.dll
 ; Setup installs, so the copies an earlier install left go.
 Type: files; Name: "{app}\bf42++BlackScreen.exe"
@@ -428,6 +438,7 @@ Type: files; Name: "{app}\Options\BF42++\bf42++BlackScreen.exe"
 [UninstallDelete]
 ; Written in ssPostInstall: what uninstalling this copy may delete (FolderKind)
 Type: files; Name: "{app}\Options\WholeFolder.txt"
+Type: files; Name: "{app}\Options\RendererChoice.txt"
 ; A folder named for the game (FolderIsGameFolder) is emptied completely by CleanGameFolder after these entries,
 ; except the screenshots and replays the player chose to keep. Otherwise (a folder not named for the game, such as
 ; D:\Games, which may hold other games in subfolders) the game's own folders and the files the game and its fixes
@@ -487,7 +498,8 @@ var
   Serial: String;
   SerialIsNew: Boolean;
   KeptSerial: String;
-  RendererDetected, DxvkSupported: Boolean;
+  RendererDetected, DxvkSupported, Dxvk2Supported: Boolean;   { DXVK 3.x, and DXVK 2.7.1 when 3.x can't run }
+  RendererSource: String;   { how the renderer was decided: 'forced' (/RENDERER), 'kept' or 'auto' (the check) }
   RendererInfo: String;
   VCChecked, VCNeeded, VCRepair: Boolean;
   DPChecked, DPNeeded: Boolean;
@@ -504,6 +516,10 @@ function ReleaseDC(hWnd: HWND; hDC: HDC): Integer;
   external 'ReleaseDC@user32.dll stdcall';
 function GetDeviceCaps(hDC: HDC; nIndex: Integer): Integer;
   external 'GetDeviceCaps@gdi32.dll stdcall';
+function GetFileAttributes(lpFileName: String): DWORD;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+function SetFileAttributes(lpFileName: String; dwFileAttributes: DWORD): BOOL;
+  external 'SetFileAttributesW@kernel32.dll stdcall';
 
 const
   VREFRESH = 116;        { refresh rate of the primary monitor }
@@ -626,9 +642,37 @@ begin
   Result := SameFileContent(ExpandConstant('{app}\d3d8.dll'), ExpandConstant('{app}\Options\dgVoodoo2\D3D8.dll'));
 end;
 
+{ The game folder runs DXVK 2.7.1 from this kind of Setup's library (picked in BF1942 Options, or by an earlier Setup) }
+function Dxvk2Installed: Boolean;
+begin
+  Result := SameFileContent(ExpandConstant('{app}\d3d8.dll'), ExpandConstant('{app}\Options\DXVK2\d3d8.dll'));
+end;
+
+{ Options\RendererChoice.txt: the renderer the player last picked, written by BF1942 Options' Apply and by Setup
+  with /RENDERER. Setup's own choice deletes it. }
+function Dxvk2Picked: Boolean;
 var
-  RendererFor: String;                 { the folder the renderer was picked for }
-  VulkanChecked, VulkanDxvk: Boolean;  { the graphics card check, which runs (and may ask) only once }
+  Raw: AnsiString;
+begin
+  Result := LoadStringFromFile(ExpandConstant('{app}\Options\') + 'RendererChoice.txt', Raw) and (CompareText(Trim(String(Raw)), 'DXVK2') = 0);
+end;
+
+procedure WriteRendererChoice;
+var
+  Path: String;
+begin
+  Path := ExpandConstant('{app}\Options\RendererChoice.txt');
+  if RendererSource = 'forced' then begin
+    if DxvkSupported then SaveStringToFile(Path, 'DXVK', False)
+    else if Dxvk2Supported then SaveStringToFile(Path, 'DXVK2', False)
+    else SaveStringToFile(Path, 'DgVoodoo', False);
+  end else if RendererSource = 'auto' then
+    DeleteFile(Path);
+end;
+
+var
+  RendererFor: String;                              { the folder the renderer was picked for }
+  VulkanChecked, VulkanDxvk, VulkanDxvk2: Boolean;  { the graphics card check, which runs (and may ask) only once }
   VulkanInfo: String;
 
 { Once per folder: going back and picking another folder, which may or may not run dgVoodoo2, decides again }
@@ -643,33 +687,51 @@ begin
   RendererDetected := True;
   RendererFor := WizardDirValue;
   DxvkSupported := False;
+  Dxvk2Supported := False;
   RendererInfo := '';
+  RendererSource := 'auto';
 
-  { Optional override: Setup.exe /RENDERER=dxvk  or  /RENDERER=dgvoodoo }
+  { Optional override: Setup.exe /RENDERER=dxvk, /RENDERER=dxvk2 (DXVK {#Ver_dxvk2}) or /RENDERER=dgvoodoo }
   Forced := Lowercase(ExpandConstant('{param:RENDERER|auto}'));
+  if (Forced = 'dxvk') or (Forced = 'dxvk2') or (Forced = 'dgvoodoo') then RendererSource := 'forced';
   if Forced = 'dxvk' then begin
     DxvkSupported := True;
     RendererInfo := 'Forced by /RENDERER=dxvk';
+  end else if Forced = 'dxvk2' then begin
+    Dxvk2Supported := True;
+    RendererInfo := 'Forced by /RENDERER=dxvk2';
   end else if Forced = 'dgvoodoo' then
     RendererInfo := 'Forced by /RENDERER=dgvoodoo'
   else if DgVoodooInstalled then
     { Installing over a game that runs dgVoodoo2 keeps it: someone picked it in BF1942 Options, or an earlier Setup
-      did, and switching to DXVK by itself could bring a black screen back. Over DXVK the check runs again, so a
-      card that can't run it (such as an AMD RX 400/500) still gets dgVoodoo2. }
-    RendererInfo := 'dgVoodoo2 kept: the game folder already runs it (BF1942 Options switches it)' + #13#10
-  else if VulkanChecked then begin
+      did, and switching to DXVK by itself could bring a black screen back. DXVK {#Ver_dxvk2} the player picked is kept
+      too (below). Over DXVK {#Ver_dxvk}, or a DXVK 2.7.1 Setup chose itself, the check runs again. }
+  begin
+    RendererSource := 'kept';
+    RendererInfo := 'dgVoodoo2 kept: the game folder already runs it (BF1942 Options switches it)' + #13#10;
+  end else if Dxvk2Installed and Dxvk2Picked then begin
+    { The same for DXVK {#Ver_dxvk2} that the player picked (in BF1942 Options, often because DXVK {#Ver_dxvk} ran badly,
+      or with /RENDERER=dxvk2). DXVK {#Ver_dxvk2} that Setup chose itself is checked again, so it becomes DXVK {#Ver_dxvk}
+      once the graphics card and its driver can run that. }
+    RendererSource := 'kept';
+    Dxvk2Supported := True;
+    RendererInfo := 'DXVK {#Ver_dxvk2} kept: the game folder already runs it (BF1942 Options switches it)' + #13#10;
+  end else if VulkanChecked then begin
     DxvkSupported := VulkanDxvk;
+    Dxvk2Supported := VulkanDxvk2;
     RendererInfo := VulkanInfo;
   end else begin
-    { Only exit code 1 means the GPU can't run DXVK. If the check itself fails (often an
-      antivirus blocking VulkanCheck.exe) the answer is unknown, so the user picks instead }
+    { With --dxvk2, exit code 0 means DXVK {#Ver_dxvk} runs, 10 that only DXVK {#Ver_dxvk2} does and 1 that neither does.
+      Any other code (3 is what Windows gives a crashed program), or a check that doesn't run at all (often an
+      antivirus blocking VulkanCheck.exe), leaves the answer unknown, so the user picks instead }
     CheckFailed := True;
     try
       ExtractTemporaryFile('VulkanCheck.exe');
-      if ExecAndCaptureOutput(ExpandConstant('{tmp}\VulkanCheck.exe'), '', '', SW_HIDE,
+      if ExecAndCaptureOutput(ExpandConstant('{tmp}\VulkanCheck.exe'), '--dxvk2', '', SW_HIDE,
                               ewWaitUntilTerminated, Code, Output) then begin
         DxvkSupported := (Code = 0);
-        CheckFailed := (Code <> 0) and (Code <> 1);
+        Dxvk2Supported := (Code = 10);
+        CheckFailed := (Code <> 0) and (Code <> 1) and (Code <> 10);
         for I := 0 to GetArrayLength(Output.StdOut) - 1 do
           if Trim(Output.StdOut[I]) <> '' then
             RendererInfo := RendererInfo + Trim(Output.StdOut[I]) + #13#10;
@@ -680,34 +742,56 @@ begin
     end;
 
     if CheckFailed then begin
-      { Most PCs today run DXVK, so it is the default (also for silent installs) }
-      DxvkSupported := SuppressibleMsgBox('Setup could not check whether this PC''s graphics card can run DXVK:' + #13#10 +
+      { DXVK {#Ver_dxvk2} is the default (also for silent installs): it runs on nearly every graphics card DXVK {#Ver_dxvk} does,
+      and also on AMD RX 400/500 and RX Vega cards, where DXVK {#Ver_dxvk} gives a black screen. BF1942 Options' Check
+      my graphics card can switch to DXVK {#Ver_dxvk} later. }
+      Dxvk2Supported := SuppressibleMsgBox('Setup could not check whether this PC''s graphics card can run DXVK:' + #13#10 +
         Trim(RendererInfo) + #13#10#13#10 +
         'This is usually caused by antivirus software blocking Setup''s files. If it also blocks other files, ' +
         'add an exclusion for this setup file and the game folder, then run Setup again.' + #13#10#13#10 +
-        'Install DXVK (recommended for most graphics cards from 2016 or later)?' + #13#10 +
-        'Choose No to install dgVoodoo2 instead.', mbConfirmation, MB_YESNO, IDYES) = IDYES;
-      if DxvkSupported then
-        RendererInfo := RendererInfo + 'DXVK chosen because the Vulkan check failed' + #13#10
+        'Install DXVK {#Ver_dxvk2}? It runs on most graphics cards with an up-to-date driver: NVIDIA GeForce GTX 750/900, ' +
+        'AMD Radeon RX 400 and Intel Iris Xe or newer.' + #13#10 +
+        'Choose No to install dgVoodoo2 instead.' + #13#10#13#10 +
+        'Afterwards, Check my graphics card in BF1942 Options tells whether the newer DXVK {#Ver_dxvk} runs on this PC ({#DxvkHint}).',
+        mbConfirmation, MB_YESNO, IDYES) = IDYES;
+      if Dxvk2Supported then
+        RendererInfo := RendererInfo + 'DXVK {#Ver_dxvk2} chosen because the Vulkan check failed' + #13#10
       else
         RendererInfo := RendererInfo + 'dgVoodoo2 chosen because the Vulkan check failed' + #13#10;
     end;
     VulkanChecked := True;
     VulkanDxvk := DxvkSupported;
+    VulkanDxvk2 := Dxvk2Supported;
     VulkanInfo := RendererInfo;
   end;
-  Log('Renderer detection: DXVK supported = ' + IntToStr(Ord(DxvkSupported)) + #13#10 + RendererInfo);
+  Log('Renderer detection: DXVK {#Ver_dxvk} supported = ' + IntToStr(Ord(DxvkSupported)) +
+      ', DXVK {#Ver_dxvk2} only = ' + IntToStr(Ord(Dxvk2Supported)) + #13#10 + RendererInfo);
 end;
 
+{ DXVK 3.x }
 function UseDXVK: Boolean;
 begin
   DetectRenderer;
   Result := DxvkSupported;
 end;
 
+{ DXVK 2.7.1: the graphics card can run it, but not DXVK 3.x }
+function UseDXVK2: Boolean;
+begin
+  DetectRenderer;
+  Result := Dxvk2Supported and not DxvkSupported;
+end;
+
+function UseDgVoodoo: Boolean;
+begin
+  Result := not UseDXVK and not UseDXVK2;
+end;
+
 function GetRendererName(Param: String): String;
 begin
-  if UseDXVK then Result := 'DXVK {#Ver_dxvk}' else Result := 'dgVoodoo2 {#Ver_dgvoodoo2}';
+  if UseDXVK then Result := 'DXVK {#Ver_dxvk}'
+  else if UseDXVK2 then Result := 'DXVK {#Ver_dxvk2}'
+  else Result := 'dgVoodoo2 {#Ver_dgvoodoo2}';
 end;
 
 { ---------- Visual C++ ---------- }
@@ -1760,14 +1844,14 @@ begin
     L('  BF42++ {#Ver_bf42pp} - developed by uuuzbf, Casqade and sila-skandia') +
     L('    {#Url_bf42pp}') +
     L('') +
-    L('  DXVK {#Ver_dxvk} - developed by Philip Rebohle (doitsujin)') +
+    L('  DXVK {#Ver_dxvk} and {#Ver_dxvk2} - developed by Philip Rebohle (doitsujin)') +
     L('    {#Url_dxvk}') +
     L('') +
     L('  dgVoodoo2 {#Ver_dgvoodoo2} - developed by Dege (dege-diosg)') +
     L('    {#Url_dgvoodoo2}') +
-    L('    The installer detects whether your graphics card supports DXVK {#Ver_dxvk}') +
-    L('    (Vulkan 1.3 driver). If it does DXVK is installed, otherwise dgVoodoo2.') +
-    L('    A game folder that already runs dgVoodoo2 keeps it.') +
+    L('    The installer checks which of these your graphics card and its driver can run:') +
+    L('    DXVK {#Ver_dxvk} first, then DXVK {#Ver_dxvk2} (for older graphics cards), otherwise') +
+    L('    dgVoodoo2. A game folder that already runs dgVoodoo2 keeps it.') +
     L('') +
     L('  HRTF 3D audio - DSOAL + OpenAL Soft, developed by Chris Robinson (kcat)') +
     L('    https://github.com/kcat/dsoal') +
@@ -2001,6 +2085,38 @@ begin
 #endif
 end;
 
+{ ---------- DXVK ---------- }
+
+{ dxvk.conf is only installed when the game folder has none, so a player's file keeps their settings. An option a newer
+  dxvk.conf sets is added to an older one, at its end, when the file doesn't name that option at all - not even in a
+  comment, which may be the player's own choice. Nothing else in the file changes. BF1942 Options does the same. }
+procedure AddDxvkConfLines;
+var
+  Path, Text: String;
+  Raw: AnsiString;
+begin
+  Path := ExpandConstant('{app}\dxvk.conf');
+  if not FileExists(Path) or not LoadStringFromFile(Path, Raw) then Exit;
+  if Pos('enabledescriptorheap', Lowercase(String(Raw))) > 0 then Exit;
+  Text := '';
+  if (Length(Raw) > 0) and (Raw[Length(Raw)] <> #10) then Text := #13#10;
+  Text := Text + #13#10 +
+    '# Descriptor heap (new binding model in DXVK 3.x).' + #13#10 +
+    '# Added to this file by Setup. Your other settings in it are unchanged.' + #13#10 +
+    '# DXVK 3.0 - 3.1.1 turned it on for AMD''s Windows driver, which caused crashes' + #13#10 +
+    '# in games that worked on 2.7.1 (DXVK issue #5837). 3.2 turns it off on AMD''s' + #13#10 +
+    '# Windows driver by default ("Auto"). Pinned to False here so a future default' + #13#10 +
+    '# change can''t silently turn it back on. BF1942 isn''t CPU-bound, so the speedup' + #13#10 +
+    '# it would bring doesn''t matter. DXVK 2.7.1 ignores this line.' + #13#10 +
+    'dxvk.enableDescriptorHeap = False' + #13#10;
+  { A read-only file (from a copied or restored folder) is made writable first, as BF1942 Options does }
+  SetFileAttributes(Path, GetFileAttributes(Path) and not FILE_ATTRIBUTE_READONLY);
+  if SaveStringToFile(Path, AnsiString(Text), True) then
+    Log('Added dxvk.enableDescriptorHeap = False to dxvk.conf')
+  else
+    Log('Could not add dxvk.enableDescriptorHeap to dxvk.conf');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssInstall then begin
@@ -2023,6 +2139,8 @@ begin
       ConfigureBorderless
     else
       ConfigureFullscreen;
+    AddDxvkConfLines;
+    WriteRendererChoice;
   end;
 end;
 
@@ -2557,6 +2675,76 @@ begin
     '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
+{ Another Battlefield 1942 folder (with BF1942.exe) than this one is still installed: an uninstall entry or GAMEDIR
+  points to it. Asked after this folder's own entries are gone. }
+function IsOtherBF1942Dir(Dir: String): Boolean;
+begin
+  Dir := RemoveBackslashUnlessRoot(PathNormalizeSlashes(RemoveQuotes(Trim(Dir))));
+  Result := (Dir <> '') and not PathSame(Dir, ExpandConstant('{app}')) and FileExists(PathCombine(Dir, 'BF1942.exe'));
+  if Result then Log('Other Battlefield 1942 installation found: ' + Dir);
+end;
+
+function OtherBF1942Installed: Boolean;
+var
+  Roots: array of Integer;
+  Names: TArrayOfString;
+  R, I: Integer;
+  Key, Value: String;
+begin
+  Result := False;
+  if RegQueryStringValue(HKLM32, 'SOFTWARE\Electronic Arts\EA GAMES\Battlefield 1942', 'GAMEDIR', Value) and IsOtherBF1942Dir(Value) then begin
+    Result := True;
+    Exit;
+  end;
+  if RegQueryStringValue(HKLM32, 'SOFTWARE\EA GAMES\Battlefield 1942', 'GAMEDIR', Value) and IsOtherBF1942Dir(Value) then begin
+    Result := True;
+    Exit;
+  end;
+  if IsWin64 then Roots := [HKLM64, HKLM32, HKCU] else Roots := [HKLM32, HKCU];
+  for R := 0 to GetArrayLength(Roots) - 1 do
+    if RegGetSubkeyNames(Roots[R], UninstallKey, Names) then
+      for I := 0 to GetArrayLength(Names) - 1 do begin
+        Key := UninstallKey + '\' + Names[I];
+        if RegQueryStringValue(Roots[R], Key, 'InstallLocation', Value) then
+          Result := IsOtherBF1942Dir(Value);
+        if not Result and RegQueryStringValue(Roots[R], Key, 'UninstallString', Value) then
+          Result := IsOtherBF1942Dir(UninstallExeDir(Value));
+        if Result then Exit;
+      end;
+end;
+
+{ DXVK 3.x keeps its shader cache in %LOCALAPPDATA%\dxvk: <hash>.dxvk.bin and <hash>.dxvk.lut, where <hash> is a 64-bit
+  FNV-1a hash of the end of the game's exe path. DXVK 3.2 means to include the exe's folder, but its code
+  (getDefaultFilePaths in src\dxvk\dxvk_shader_cache.cpp) hashes only "\BF1942.exe", so every Battlefield 1942 folder
+  of this Windows user shares the one cache; another one simply builds it again. The hashes below are for the ways a
+  launcher may spell the exe: \BF1942.exe, \bf1942.exe and \BF1942.EXE. Check them when DXVK is updated. Only the
+  profile of the user running the uninstaller is cleaned, and nothing while another Battlefield 1942 folder is still
+  installed (it uses the same cache). }
+procedure RemoveDxvkShaderCache;
+var
+  Dir: String;
+  Hashes: TArrayOfString;
+  I: Integer;
+begin
+  Dir := ExpandConstant('{localappdata}\dxvk\');
+  if not DirExists(Dir) then Exit;
+  { Another Battlefield 1942 folder of this PC uses the same cache: it stays }
+  if OtherBF1942Installed then begin
+    Log('DXVK shader cache kept: another Battlefield 1942 installation uses it too');
+    Exit;
+  end;
+  SetArrayLength(Hashes, 3);
+  Hashes[0] := '7f58e69b35405789';
+  Hashes[1] := '0147b2be32a36309';
+  Hashes[2] := '9268269bd0719029';
+  for I := 0 to GetArrayLength(Hashes) - 1 do begin
+    if DeleteFile(Dir + Hashes[I] + '.dxvk.bin') then Log('Removed the DXVK shader cache ' + Dir + Hashes[I] + '.dxvk.bin');
+    if DeleteFile(Dir + Hashes[I] + '.dxvk.lut') then Log('Removed the DXVK shader cache ' + Dir + Hashes[I] + '.dxvk.lut');
+  end;
+  { Only when nothing else is in it: other games running DXVK keep their caches there too }
+  RemoveDir(Dir);
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   Flag, Cmd, KeyName: String;
@@ -2571,6 +2759,7 @@ begin
       RegWriteStringValue(HKLM32, ErgcKey, '', KeptSerial);
     end;
     CleanGameFolder;
+    RemoveDxvkShaderCache;
     Exit;
   end;
   if CurUninstallStep <> usUninstall then Exit;

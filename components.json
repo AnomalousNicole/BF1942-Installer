@@ -20,11 +20,32 @@
     {
       "id": "dxvk",
       "name": "DXVK",
+      "version": "v3.2",
+      "author": "Philip Rebohle (doitsujin)",
+      "homepage": "https://github.com/doitsujin/dxvk",
+      "required": true,
+      "note": "Locked to 3.2, the DXVK release tested with Battlefield 1942 (3.0 to 3.1.1 crash it on AMD). build.ps1 refuses any other version.",
+      "downloads": [
+        {
+          "type": "tar.gz",
+          "url": "https://github.com/doitsujin/dxvk/releases/download/v3.2/dxvk-3.2.tar.gz",
+          "fileName": "dxvk-3.2.tar.gz",
+          "sha256": "17449ED21602377971289EB2984750699825AC1BAC3BBFA2426B2BBA0F355692",
+          "extract": {
+            "dxvk-3.2/x32/d3d8.dll": "d3d8.dll",
+            "dxvk-3.2/x32/d3d9.dll": "d3d9.dll"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dxvk2",
+      "name": "DXVK",
       "version": "v2.7.1",
       "author": "Philip Rebohle (doitsujin)",
       "homepage": "https://github.com/doitsujin/dxvk",
       "required": true,
-      "note": "Locked to 2.7.1 - the newest DXVK release that works with Battlefield 1942. build.ps1 refuses any other version.",
+      "note": "Locked to 2.7.1, for graphics cards whose driver can run DXVK 2.7.1 but not 3.x (VulkanCheck --dxvk2 exit code 10). It uses components/dxvk/dxvk.conf. build.ps1 refuses any other version.",
       "downloads": [
         {
           "type": "tar.gz",

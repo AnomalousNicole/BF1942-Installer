@@ -44,7 +44,7 @@ cd BF1942-Installer
 For the people who run your `Setup.exe`:
 
 **Graphics fix, chosen automatically**
-- DXVK is installed when the graphics card supports it: Vulkan 1.3 with robustness2 and maintenance5 (the features DXVK 2.7 needs).
+- DXVK 3.2 is installed when the graphics card and its driver can run it, and DXVK 2.7.1 on older cards that can only run that one, such as the AMD Radeon RX 400/500 and RX Vega (see [docs/TECHNICAL.md](docs/TECHNICAL.md#2-renderer-detection-dxvk-32-dxvk-271-or-dgvoodoo2)).
 - Otherwise dgVoodoo2 is installed, pre-configured with 4x MSAA and 16x anisotropic filtering.
 - If the check can't run at all (usually an antivirus blocking it), Setup asks which one to install, with DXVK as the default.
 
@@ -200,7 +200,8 @@ Four components are deliberately **not** pinned, so that every build ships their
 | Component | Version | Author | Obtained from |
 |---|---|---|---|
 | [BF42++](https://github.com/Casqade/bf42plusplus) | latest release (resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
-| [DXVK](https://github.com/doitsujin/dxvk) | v2.7.1 (locked) | Philip Rebohle (doitsujin) | GitHub release |
+| [DXVK](https://github.com/doitsujin/dxvk) | v3.2 (locked) | Philip Rebohle (doitsujin) | GitHub release |
+| [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | v2.7.1 (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
 | [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | latest release (resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
 | HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | OpenAL Soft 1.23.1 | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL) |
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
@@ -376,7 +377,7 @@ The installer you build is a separate file: an unsigned `Setup.exe` can also tri
 ## Updating components
 
 > [!WARNING]
-> **DXVK is locked to 2.7.1**, the newest release that works with Battlefield 1942. `build.ps1` stops if `components.json` points to any other DXVK version.
+> **DXVK is locked to 3.2**, the release tested with Battlefield 1942 (3.0 to 3.1.1 crash the game on AMD graphics cards), and `dxvk2` to 2.7.1, for graphics cards that can't run 3.x. `build.ps1` stops if `components.json` points to any other DXVK version.
 
 1. Edit the component's `version`, `url`, `fileName` and `sha256` in `components.json`.
 2. Run `.\build.ps1 -Quick` to check it, then do a full build and test an install and uninstall.
@@ -460,7 +461,7 @@ Setup installs `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder.
 | `Setup.exe` could not be deleted or replaced | An antivirus scan can hold the finished installer open for minutes. The build waits, then renames the old file to `*.old-*` and carries on; leftovers are deleted at the start of the next build. |
 | Out of memory while compiling | Close other programs or leave out `-Smallest`. If it still fails, set `"compression": "lzma2/max"` in `config.json` |
 | Installer over 4 GB | `build.ps1` splits it into `Setup.exe` + `.bin` files automatically. See [Very large installers](#very-large-installers) |
-| Players get the wrong renderer | They can run `Setup.exe /RENDERER=dxvk` or `/RENDERER=dgvoodoo` |
+| Players get the wrong renderer | They can switch it in BF1942 Options, or run `Setup.exe /RENDERER=dxvk`, `/RENDERER=dxvk2` or `/RENDERER=dgvoodoo` |
 | Install problems | The setup log is at `%TEMP%\Setup Log YYYY-MM-DD #NNN.txt` |
 | `.NET SDK 11 was not found` | `winget install --id Microsoft.DotNet.SDK.11 --exact` - it builds BF1942 Options |
 | `The BF1942 Options source is missing` | `installer\BF1942Options` is a git submodule. In a clone, run `git submodule update --init`; after a ZIP download, clone the repository with `git clone --recurse-submodules` instead |

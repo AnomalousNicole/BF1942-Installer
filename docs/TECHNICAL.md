@@ -59,25 +59,59 @@ Everything that depends on an optional component is wrapped in `#if Has_<id>` in
 
 ---
 
-## 2. Renderer detection (DXVK vs dgVoodoo2)
+## 2. Renderer detection (DXVK 3.2, DXVK 2.7.1 or dgVoodoo2)
 
-Setup runs `VulkanCheck.exe` from `{tmp}`; the copy in `{app}\Options` is for BF1942 Options' **Check my graphics card**. It is 32-bit on purpose, because BF1942 is 32-bit and DXVK will use the 32-bit Vulkan loader (`SysWOW64\vulkan-1.dll`). It calls `vulkan-1.dll` directly (P/Invoke) and returns `0` when at least one non-CPU device offers all of these:
+`VulkanCheck.exe` is a 32-bit helper from its own repository, [AnomalousNicole/VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck); the build downloads its latest release (or uses the copy stored in `stored\vulkancheck`). It is 32-bit on purpose, because BF1942 is 32-bit and DXVK uses the 32-bit Vulkan loader (`SysWOW64\vulkan-1.dll`). Setup runs it from `{tmp}`; the copy in `{app}\Options` is for BF1942 Options' **Check my graphics card**. It calls `vulkan-1.dll` directly (P/Invoke) and asks the driver the same questions DXVK does, separately for DXVK 3.2 and DXVK 2.7.1. Setup runs it as `VulkanCheck.exe --dxvk2`:
 
-- Vulkan API version **1.3** or higher
-- `VK_EXT_robustness2` or `VK_KHR_robustness2`
-- `VK_KHR_maintenance5` (core in Vulkan 1.4)
-- `VK_KHR_pipeline_library` and `VK_KHR_swapchain`
-- `robustBufferAccess`
-- at least 256 bytes of push constants (`maxPushConstantsSize`)
+| Exit code | Meaning | Setup installs |
+|---|---|---|
+| `0` | At least one non-CPU device can run DXVK 3.2 | DXVK 3.2 |
+| `10` | None can run DXVK 3.2, but one can run DXVK 2.7.1 (only with `--dxvk2`; not `3`, which is what Windows gives a program that crashed in `abort()`) | DXVK 2.7.1 |
+| `1` | Neither can, or there is no Vulkan | dgVoodoo2 |
+| anything else | The check failed (`2`, `3` from a crashed process, no answer, or the helper can't be extracted or started, which is usually an antivirus blocking it) | Asks, with DXVK 2.7.1 as the default (silent installs take the default): it runs on nearly every card DXVK 3.2 does and on the RX 400/500 and Vega too. The message says Check my graphics card in BF1942 Options tells whether DXVK 3.2 runs |
 
-These match the adapter checks in DXVK 2.7.1 (`dxvk_device_info.cpp`). When DXVK finds no adapter it only writes `No adapters found` to `BF1942_d3d9.log` and the game shows a black screen, so a GPU that misses any of them must get dgVoodoo2. AMD Polaris (RX 400/500) is the known case: its drivers report Vulkan 1.3 but have no `maintenance5`.
+Without `--dxvk2` a card that can only run DXVK 2.7.1 gives `1`, so an older BF1942 Options that runs a newer VulkanCheck never picks DXVK 3.2 for it.
 
-It returns `1` when no device does, which means dgVoodoo2. If the check fails (the helper can't be extracted or started, which is usually an antivirus blocking it, or it returns `2`), Setup asks the player which renderer to install, defaulting to DXVK (silent installs take the default). The check's output is shown on the *Ready to Install* page and written to the setup log. `Setup.exe /RENDERER=dxvk` or `/RENDERER=dgvoodoo` skips the check. Installing over a game folder that runs dgVoodoo2 (its `d3d8.dll` is identical to the library copy) keeps dgVoodoo2 without the check: it was picked in BF1942 Options or by an earlier Setup, and switching to DXVK could bring a black screen back. Over DXVK the check runs again.
+The build stops when the VulkanCheck it would ship is older than 1.4: an older one ignores `--dxvk2` and answers for DXVK 2.7.1, so its `0` would put DXVK 3.2 on cards that can't run it.
 
-| Renderer | Installed files |
-|---|---|
-| DXVK | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), `dxvk.conf` |
-| dgVoodoo2 | `D3D8.dll` (from the release's `MS\x86\` folder), `dgVoodoo.conf` |
+Requirements, from `checkDeviceCompatibility()` and the feature list in `src/dxvk/dxvk_device_info.cpp` of each version:
+
+| | DXVK 3.2 | DXVK 2.7.1 |
+|---|---|---|
+| Device API version | 1.3 or higher (`DxvkVulkanApiVersion`; DXVK's "Vulkan 1.4" means the 1.4-era extensions below) | 1.3 or higher |
+| Queue | One with graphics and compute | Same |
+| Extensions (by name; a Vulkan 1.4 driver must still list them) | `VK_KHR_swapchain`, `VK_EXT_robustness2`, `VK_KHR_maintenance5`, `VK_KHR_maintenance6`, `VK_KHR_load_store_op_none`, `VK_EXT_depth_clip_enable` | `VK_KHR_swapchain`, `VK_EXT_robustness2`, `VK_KHR_maintenance5`, `VK_KHR_pipeline_library` |
+| Feature bits | 46 core (Vulkan 1.0-1.3) and 5 extension features, among them `robustBufferAccess`, `robustBufferAccess2`, `nullDescriptor`, `maintenance5`, `maintenance6`, `depthClipEnable` | 36 core and 3 extension features (DXVK 3.x added 10 core features plus `depthClipEnable` and `maintenance6`) |
+| Push constants | `maxPushConstantsSize` of at least 256 (only when the descriptor heap is off, which `dxvk.conf` forces) | At least 256 |
+
+The VulkanCheck README lists every feature bit. When DXVK finds no usable adapter it only writes `Skipping: ...` lines and `No adapters found` to `BF1942_d3d9.log`, and the game shows a black screen, so a GPU that misses anything must get the other DXVK or dgVoodoo2.
+
+From the Vulkan Hardware Database (Windows drivers, read on 30 November 2026):
+
+| Gets | Graphics cards | Driver needed |
+|---|---|---|
+| DXVK 3.2 | NVIDIA GTX 750 / GTX 900 (Maxwell) and newer | 551.61 or newer (Feb 2024) |
+| DXVK 3.2 | AMD Radeon RX 5000 (RDNA1) and newer, Radeon 610M/680M and newer | Vulkan driver 2.0.299 or newer (Feb 2024) |
+| DXVK 3.2 | Intel Iris Xe / UHD 700 series, Arc, Core Ultra graphics | 101.6557 or newer (2025) |
+| DXVK 2.7.1 | AMD Radeon RX 400/500 (Polaris), RX Vega, Radeon VII, Vega graphics in older Ryzen chips | Vulkan driver 2.0.283 or newer (Dec 2023); their drivers never gained `maintenance6` |
+| dgVoodoo2 | NVIDIA GTX 600/700 (Kepler), AMD HD 7000 / R7 / R9 200-300 / Fury (GCN 1-3) | Vulkan 1.2 only |
+| dgVoodoo2 | Intel HD/UHD 500/600 and Iris Plus (Gen9-Gen11) | No `maintenance5` or `pipeline_library` |
+
+A card on an older driver than listed gets the next row down until its driver is updated. The DXVK 3.0 release notes warn that AMD's Windows driver for RX 5000/6000 (RDNA1/2) "suffers from severe performance issues" with DXVK 3.x. These cards still get DXVK 3.2 (they can run it, and they use the same legacy binding model as with 2.7.1); BF1942 Options can switch them to DXVK 2.7.1.
+
+To override, pass `/RENDERER=dxvk` (DXVK 3.2), `/RENDERER=dxvk2` (DXVK 2.7.1) or `/RENDERER=dgvoodoo`. Installing over a game folder that runs dgVoodoo2 (its `d3d8.dll` is identical to the library copy) keeps dgVoodoo2 without the check: it was picked in BF1942 Options or by an earlier Setup, and switching to DXVK could bring a black screen back. DXVK 2.7.1 whose `d3d8.dll` is identical to the library's `DXVK2` copy (`Dxvk2Installed`) is kept the same way when the player picked it: BF1942 Options' Apply writes the renderer it applied to `Options\RendererChoice.txt`, and so does Setup with `/RENDERER` (`WriteRendererChoice`); Setup's own choice deletes the file. Over DXVK 3.2, or a DXVK 2.7.1 that Setup chose itself (or one from before DXVK 3.x), the check runs again, so it becomes DXVK 3.2 once the card and its driver can run it.
+
+| Renderer | Files | Configuration |
+|---|---|---|
+| DXVK 3.2 | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), `dxvk.conf` | `dxvk.enableDescriptorHeap = False`: 3.0 to 3.1.1 turned the descriptor heap on for AMD's Windows driver, which crashed games (DXVK issue #5837); 3.2 turns it off there by default, and the line keeps it off |
+| DXVK 2.7.1 (`dxvk2` in `components.json`) | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), the same `dxvk.conf` (`components\dxvk\dxvk.conf`) | 2.7.1 ignores the options it doesn't know |
+| dgVoodoo2 | `D3D8.dll` (from the release's `MS\x86\` folder), `dgVoodoo.conf` | Pre-configured with 4x MSAA and 16x anisotropic filtering |
+
+`dxvk.conf` is only installed when the game folder has none, so a player's settings stay. Setup (`AddDxvkConfLines`) and BF1942 Options add an option a newer `dxvk.conf` sets to the end of an older one, with its comment, when the file doesn't name that option anywhere (also not in a comment, which may be the player's own choice). Nothing else in the file changes. Today that is `dxvk.enableDescriptorHeap = False`.
+
+DXVK 3.x keeps a shader cache in `%LOCALAPPDATA%\dxvk` (`DXVK_SHADER_CACHE_PATH` changes it): `<hash>.dxvk.bin` and `<hash>.dxvk.lut`, where `<hash>` is a 64-bit FNV-1a hash of the end of the exe's path. DXVK 3.2 means to include the exe's folder, but its code (`getDefaultFilePaths` in `src/dxvk/dxvk_shader_cache.cpp`) only hashes `\BF1942.exe`, so every BF1942 folder of a Windows user shares `7f58e69b35405789`. Uninstalling (`RemoveDxvkShaderCache`) deletes it for the user who uninstalls, plus the hashes of `\bf1942.exe` and `\BF1942.EXE` (a launcher may spell the exe that way), and removes the `dxvk` folder only when it is then empty. Nothing is removed while another BF1942 folder is still installed (`OtherBF1942Installed`: an uninstall entry's `InstallLocation` or uninstaller folder, or `GAMEDIR`, points to another folder with `BF1942.exe`), because that one uses the same cache. The elevated uninstaller's `{localappdata}` is that of the account that confirmed the administrator prompt: when a standard user uninstalls with an administrator's password, the player's own cache stays. Check the hashes whenever DXVK is updated.
+
+The check's output is shown on the *Ready to Install* page and written to the setup log. The chosen renderer is saved to `<registryStateKey>\Renderer`.
 
 ---
 
@@ -96,7 +130,7 @@ It returns `1` when no device does, which means dgVoodoo2. If the check fails (t
 | `EA GAMES\Battlefield 1942\GAMEDIR` = `{app}` | `punkbuster` component | The value, then any empty parent keys |
 | `Electronic Arts\EA GAMES\Battlefield 1942\ergc` (default value) = random `[A-Z0-9]{22}` | `generateSerial` is on and no valid serial exists. A public key counts as no valid key: 22 characters, a digit first, and an MD5 on BF42++'s list of keys shared online (`publicKeyhashes` in its `src/bf/generic.cpp`). BF42++ never plays with one of those but makes up a different key on every launch, so Setup replaces it with a random one. | Never: every copy of the game shares it, and servers know the player by it |
 | `<registryStateKey>\Renderer`, `DataField42`, `RichPresence`, `PunkBuster` | Always / per component | The whole key |
-| `<registryStateKey>\VerBF42PP`, `VerDXVK`, `VerDgVoodoo2`, `SkipIntro` | Always, read by BF1942 Options | The whole key |
+| `<registryStateKey>\VerBF42PP`, `VerDXVK`, `VerDXVK2`, `VerDgVoodoo2`, `SkipIntro` | Always, read by BF1942 Options | The whole key |
 | `<registryStateKey>\WholeFolder` = `1`/`2`/`0` | Always: what uninstalling deletes (1 the whole folder, 2 the game's own files in a general folder, 0 only what Setup installed), kept for when Setup runs again. Each copy also keeps it in `Options\WholeFolder.txt`, which the uninstaller reads | The whole key |
 
 ### Display mode
@@ -198,7 +232,7 @@ If none is found, the uninstaller:
 | Scenario | How |
 |---|---|
 | Script and components only | `.\build.ps1 -Quick` |
-| Force a renderer | `Setup.exe /RENDERER=dxvk` or `/RENDERER=dgvoodoo` |
+| Force a renderer | `Setup.exe /RENDERER=dxvk` (DXVK 3.2), `/RENDERER=dxvk2` (DXVK 2.7.1) or `/RENDERER=dgvoodoo` |
 | dgVoodoo2 path | A VM without a Vulkan 1.3 GPU, or `/RENDERER=dgvoodoo` |
 | 32-bit | A 32-bit Windows 10 VM: Borderless1942, DataField42 and Rich Presence must be hidden |
 | Logs | Setup: `%TEMP%\Setup Log YYYY-MM-DD #NNN.txt`. Uninstall: `unins000.exe /LOG="C:\uninstall.log"` |
