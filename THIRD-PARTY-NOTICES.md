@@ -11,7 +11,7 @@ This repository contains **no unmodified game files** The third-party binaries i
 |---|---|---|---|---|
 | BF42++ | `dsound.dll` of the latest release (v2.1 at the time of writing), or the copy in `stored/bf42pp` | uuuzbf (original bf42plus), Casqade, and sila-skandia (round replays) | No license file published in the repository | https://github.com/Casqade/bf42plusplus (fork of [uuuzbf/bf42plus](https://github.com/uuuzbf/bf42plus)) |
 | DXVK | v2.7.1 | Philip Rebohle and contributors | zlib | https://github.com/doitsujin/dxvk |
-| dgVoodoo2 | v2.87.4 | Dege | Freeware; see the readme in the release | https://github.com/dege-diosg/dgVoodoo2 |
+| dgVoodoo2 | `MS/x86/D3D8.dll` of the latest release (v2.87.6 at the time of writing), or the copy in `stored/dgvoodoo2` | Dege | Freeware; see the readme in the release | https://github.com/dege-diosg/dgVoodoo2 |
 | Borderless1942 | 1.3.3 | Turnerj (original), LANCommander, Nicole | No license file published | https://github.com/AnomalousNicole/Borderless1942 (fork of LANCommander/Borderless1942, originally Turnerj/Borderless1942) |
 | DataField42 | v2.1.0 | Ahrkylien | MIT | https://github.com/Ahrkylien/BF1942-DataField42 |
 | Battlefield Rich Presence | v1.6.0 | Gametools Network | MIT | https://github.com/community-network/Battlefield-rich-presence |

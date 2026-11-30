@@ -186,9 +186,11 @@ Eight pages, from Welcome to Finish. **[docs/WIZARD.md](docs/WIZARD.md) walks th
 
 The versions are pinned in [`components.json`](components.json), and each download is checked against its SHA-256.
 
-Three components are deliberately **not** pinned, so that every build ships their current release: BF42++ and two Microsoft runtimes, which get security updates.
+Four components are deliberately **not** pinned, so that every build ships their current release: BF42++, dgVoodoo2 and two Microsoft runtimes, which get security updates.
 
 - **BF42++** is the latest release of [Casqade/bf42plusplus](https://github.com/Casqade/bf42plusplus/releases): BF42++ by uuuzbf, Casqade and sila-skandia, with sila-skandia's round replay recorder. `build.ps1` asks GitHub for the latest release on every build and takes its `dsound.dll`, checked against the SHA-256 GitHub lists for it. The release's tag becomes the version on the welcome, components and credits pages. A new release is picked up by the next build, with nothing to change here. The newest `dsound.dll` a build got is stored in `stored/bf42pp` with a `version.txt` (the tag, the repository and the SHA-256); when a build stores a new one it says so, and the two files should be committed. When the latest release can't be used (GitHub can't be reached, the release has no `dsound.dll` or no SHA-256 for it, or the download fails or doesn't match), the build ships the stored copy and warns. Only `dsound.dll` is installed: the releases' `bf42++.zip` is BF42++'s other way of starting the game, with `bf42++.exe` (as [Casqade's README](https://github.com/Casqade/bf42plusplus) explains), and its `bf42++BlackScreen.exe` is only used that way, so Setup removes the copy an earlier install left. `bf42++.ini` stays in `components/bf42pp`.
+
+- **dgVoodoo2** is the latest release of [dege-diosg/dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2/releases) by Dege. `build.ps1` asks GitHub for the latest release on every build and downloads its `dgVoodoo2_<version>.zip` (not the `_dbg` or `_dev64` zips), checked against the SHA-256 GitHub lists for it. The zip is only opened in memory, never saved, and `MS/x86/D3D8.dll` is taken out of it. The release's tag becomes the version, with a `v` in front when the tag has none (dgVoodoo2 tags some releases `2.87.6`). The newest `D3D8.dll` a build got is stored in `stored/dgvoodoo2` with a `version.txt` (the tag, the repository and the DLL's SHA-256), and used the same way as BF42++'s. `dgVoodoo.conf` stays in `components/dgvoodoo2`; it was written for v2.87.4 and newer releases read it as it is.
 
 - **Visual C++ Redistributable (x86)** comes from `aka.ms/vs/17/release/vc_redist.x86.exe`, which always serves the latest 14.4x release. It cannot be hash-pinned, so `build.ps1` requires a valid Microsoft Authenticode signature, and the installer reads the version out of the `.exe`.
 - **.NET 8 Desktop Runtime** is looked up in Microsoft's [.NET 8.0 release feed](https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json) at build time: the newest 8.0.x patch is downloaded and verified against the SHA-512 that feed publishes, plus the signature. The channel is fixed at `8.0`, so this never moves to another major version. The `url`/`sha256` in `components.json` are only the fallback for when the feed cannot be reached, and the build warns as .NET 8's end-of-support date (2026-11-10) comes closer.
@@ -199,7 +201,7 @@ Three components are deliberately **not** pinned, so that every build ships thei
 |---|---|---|---|
 | [BF42++](https://github.com/Casqade/bf42plusplus) | latest release (resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
 | [DXVK](https://github.com/doitsujin/dxvk) | v2.7.1 (locked) | Philip Rebohle (doitsujin) | GitHub release |
-| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | v2.87.4 | Dege | GitHub release |
+| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | latest release (resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
 | HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | OpenAL Soft 1.23.1 | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL) |
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
 | Visual C++ Redistributable (x86) | latest (resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
@@ -452,7 +454,7 @@ Setup installs `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder.
 | `SHA-256 mismatch` | The file on the download server changed. Check the project's release page before updating `components.json`. |
 | `SHA-512 mismatch` | The .NET runtime did not match the hash in Microsoft's release feed. Delete `build\cache` and try again. |
 | `Could not read the .NET 8.0 release feed` | No connection to `builds.dotnet.microsoft.com`. The build continues with the fallback version pinned in `components.json`. |
-| `Could not read the latest release on Casqade/bf42plusplus` | No connection to `api.github.com`, or its hourly limit for requests without a sign-in was reached. The build continues with the BF42++ release stored in `stored/bf42pp`. |
+| `Could not read the latest release on Casqade/bf42plusplus` (or `dege-diosg/dgVoodoo2`) | No connection to `api.github.com`, or its hourly limit for requests without a sign-in was reached. The build continues with the release stored in `stored/bf42pp` (or `stored/dgvoodoo2`). |
 | Antivirus warning about the dgVoodoo2 zip | Some antivirus products flag tools inside the dgVoodoo2 release (a false positive). The build handles that archive in memory and never saves it (`"cache": false`); only `D3D8.dll` is used. |
 | Antivirus quarantines or locks `build.ps1` (for example Bitdefender `Heur.BZC.PZQ.Boxter.*`) | A false positive caused by what the script has to do. See [Antivirus and build.ps1](#antivirus-and-buildps1). |
 | "Access denied" on a file in `build\` | Antivirus is scanning a new file. Run the build again; the script already retries for 30 seconds. |
@@ -488,7 +490,7 @@ BF1942-Installer/
 │   ├── VulkanCheck.cs        # DXVK capability check (compiled by build.ps1)
 │   └── BF1942Options/        # Battlefield 1942 Options (git submodule: BF1942-Installer-Options)
 ├── components/               # Config files (+ LGPL audio libraries) copied into the install
-├── stored/                   # The newest BF42++ dsound.dll a build got, used when GitHub can't give the latest
+├── stored/                   # The newest BF42++ dsound.dll and dgVoodoo2 D3D8.dll a build got, used when GitHub can't give the latest
 ├── extras/                   # Optional files with no official download
 ├── branding/                 # Your optional artwork (git-ignored)
 └── docs/

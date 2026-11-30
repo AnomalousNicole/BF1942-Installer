@@ -6,10 +6,11 @@
     1. Creates config.json from config.example.json on first run and gives it a unique AppId.
     2. Downloads every component listed in components.json from its official source into
        build\cache and checks its SHA-256. BF42++'s dsound.dll (from the latest release on
-       github.com/Casqade/bf42plusplus) and the .NET 8 Desktop Runtime (the newest 8.0.x patch) are not pinned:
+       github.com/Casqade/bf42plusplus), dgVoodoo2's D3D8.dll (from the latest release on
+       github.com/dege-diosg/dgVoodoo2) and the .NET 8 Desktop Runtime (the newest 8.0.x patch) are not pinned:
        they are looked up first and checked against the hash their publisher lists, so every installer ships the
-       latest release. The newest BF42++ a build got is stored in stored\bf42pp, and used when GitHub can't give
-       the latest one.
+       latest release. The newest BF42++ and dgVoodoo2 a build got are stored in stored\bf42pp and
+       stored\dgvoodoo2, and used when GitHub can't give the latest one.
     3. Stages the components in build\deps (downloads + the tracked files in components\).
     4. Detects the optional files you placed in extras\ (Punkbuster42, fonts, ...).
     5. Compiles the VulkanCheck helper and writes build\generated.iss.
@@ -370,33 +371,79 @@ function Get-GitHubLatest([string]$Repo) {
     return $script:GitHubReleases[$Repo]
 }
 
-# Resolves a file of the latest release of a GitHub repository ("githubLatest": "owner/repo", "asset": the file's
-# name in the release), so every build ships that project's newest release - BF42++ is still being worked on.
+# Resolves a file of the latest release of a GitHub repository ("githubLatest": "owner/repo", and "asset": the file's
+# name in the release, or "assetPattern": a regular expression that exactly one of its files matches, for a file with
+# the version in its name such as dgVoodoo2_87_6.zip), so every build ships that project's newest release.
 # GitHub lists a SHA-256 ("digest") for each release file, so the download is still verified. The release is read
-# once per repository. Every release reuses the same file names, so the cached copy gets the component's id and the
-# release's tag in its name. Returns $null (with a warning) when the release can't be read, lacks the file or lists
-# no SHA-256 for it - the build then uses the stored copy (see Get-StoredFile).
+# once per repository. Every release of BF42++ reuses the same file names, so the cached copy gets the component's id
+# and the release's tag in its name. The tag becomes the version, with a "v" in front when it has none (dgVoodoo2 tags
+# some releases "2.87.6"). Returns $null (with a warning) when the release can't be read, lacks the file or lists no
+# SHA-256 for it - the build then uses the stored copy (see Get-StoredFile).
 function Resolve-GitHubRelease($Resolve, [string]$Id) {
     $repo = $Resolve.githubLatest
-    $name = $Resolve.asset
+    $how = $Resolve.PSObject.Properties
     $release = Get-GitHubLatest $repo
     if (-not $release) { return $null }
     $tag = "$($release.tag_name)"
-    $asset = @($release.assets | Where-Object { $_.name -eq $name }) | Select-Object -First 1
-    if (-not $tag -or -not $asset -or -not $asset.browser_download_url) {
-        Write-Note "The latest release on $repo ($tag) has no $name - see $($release.html_url)"
+    if ($how['assetPattern'] -and $how['assetPattern'].Value) {
+        $name = $Resolve.assetPattern
+        $assets = @($release.assets | Where-Object { $_.name -match $name })
+    } else {
+        $name = $Resolve.asset
+        $assets = @($release.assets | Where-Object { $_.name -eq $name })
+    }
+    if (-not $tag -or $assets.Count -ne 1 -or -not $assets[0].browser_download_url) {
+        Write-Note "The latest release on $repo ($tag) has $(if ($assets.Count -gt 1) { 'more than one' } else { 'no' }) $name - see $($release.html_url)"
         return $null
     }
+    $asset = $assets[0]
+    if ($tag -match '^\d') { $tag = "v$tag" }
     if ("$($asset.digest)" -notmatch '^sha256:([0-9a-fA-F]{64})$') {
-        Write-Note "GitHub lists no SHA-256 for $name of $repo $tag, so it can't be checked - see $($release.html_url)"
+        Write-Note "GitHub lists no SHA-256 for $($asset.name) of $repo $tag, so it can't be checked - see $($release.html_url)"
         return $null
     }
     return [pscustomobject]@{
         version  = $tag
         url      = $asset.browser_download_url
-        fileName = ("$Id-$tag-$name" -replace '[\\/:*?"<>|]', '_')
+        fileName = ("$Id-$tag-$($asset.name)" -replace '[\\/:*?"<>|]', '_')
         sha256   = $Matches[1].ToUpper()
     }
+}
+
+# True when $Bytes is a 32-bit (x86) Windows program file - the game is 32-bit, so a 64-bit DLL can't be used
+function Test-X86Program([byte[]]$Bytes) {
+    if ($Bytes.Length -lt 0x40 -or $Bytes[0] -ne 0x4D -or $Bytes[1] -ne 0x5A) { return $false }
+    $pe = [BitConverter]::ToInt32($Bytes, 0x3C)
+    if ($pe -lt 0 -or $pe + 6 -gt $Bytes.Length) { return $false }
+    return [BitConverter]::ToUInt32($Bytes, $pe) -eq 0x4550 -and [BitConverter]::ToUInt16($Bytes, $pe + 4) -eq 0x14C
+}
+
+# The one file a "githubLatest" zip download takes out of the zip ("extract" with a single entry), read in memory.
+# $null (with a warning) when the zip can't be opened or lacks it.
+function Get-ZipEntryBytes([byte[]]$Bytes, [string]$Name, $Map) {
+    $entryName = @($Map.PSObject.Properties)[0].Name
+    try {
+        Add-Type -AssemblyName System.IO.Compression
+        $zip = New-Object IO.Compression.ZipArchive (New-Object IO.MemoryStream (, $Bytes))
+        try {
+            $entry = $zip.GetEntry($entryName)
+            if (-not $entry) { Write-Note "'$entryName' was not found in $Name"; return $null }
+            $out = New-Object IO.MemoryStream
+            $in = $entry.Open()
+            try { $in.CopyTo($out) } finally { $in.Dispose() }
+            return , $out.ToArray()
+        } finally { $zip.Dispose() }
+    } catch {
+        Write-Note "Could not open $Name ($($_.Exception.Message))"
+        return $null
+    }
+}
+
+# Name of the file a "githubLatest" download keeps in its "stored" folder: the one file taken out of a zip, or the
+# file's own name
+function Get-StoredName($Download) {
+    if ($Download.type -eq 'zip') { return @($Download.extract.PSObject.Properties)[0].Value }
+    return Get-SaveName $Download
 }
 
 # The stored copy of a "githubLatest" download: a folder in the repository ("stored", e.g. stored\bf42pp) with the
@@ -722,6 +769,8 @@ foreach ($c in $manifest.components) {
         $cacheSetting = $d.PSObject.Properties['cache']
         if ($cacheSetting -and $cacheSetting.Value -eq $false) { $noCache = $true }
         $bytes = $null
+        # A "githubLatest" zip: the one file of its "extract" is taken out in memory, and that file is what is stored
+        $extracted = $false
         if ($resolve -and $resolve.Value) {
             $how = $resolve.Value.PSObject.Properties
             $latest = $null
@@ -730,14 +779,23 @@ foreach ($c in $manifest.components) {
                 $repo = $resolve.Value.githubLatest
                 $stored = $d.PSObject.Properties['stored']
                 if (-not $stored -or -not $stored.Value) { Stop-Build "The ""githubLatest"" download of $($c.id) in components.json needs ""stored"" (a folder for the copy to fall back on)." }
+                if ($d.type -notin 'file', 'zip') { Stop-Build "The ""githubLatest"" download of $($c.id) in components.json must be a ""file"" or a ""zip""." }
+                if ($d.type -eq 'zip' -and @($d.extract.PSObject.Properties).Count -ne 1) { Stop-Build "The ""githubLatest"" zip of $($c.id) in components.json must ""extract"" exactly one file." }
+                $storedName = Get-StoredName $d
                 $latest = Resolve-GitHubRelease $resolve.Value $c.id
                 if ($latest) { $bytes = Get-Download $latest.url $latest.fileName $latest.sha256 $noCache $null -NoStop }
+                if ($bytes -and $d.type -eq 'zip') { $bytes = Get-ZipEntryBytes $bytes $latest.fileName $d.extract }
+                if ($bytes -and -not (Test-X86Program $bytes)) {
+                    Write-Note "$storedName of $($c.name) $($latest.version) is not a 32-bit Windows program file"
+                    $bytes = $null
+                }
+                $extracted = $d.type -eq 'zip'
                 if ($bytes) {
                     $c.version = $latest.version
                     $resolvedNote = "latest release on $repo, SHA-256 from GitHub"
-                    Save-StoredFile $stored.Value (Get-SaveName $d) $latest.version $repo $latest.sha256 $bytes
+                    Save-StoredFile $stored.Value $storedName $latest.version $repo (Get-BytesSha256 $bytes) $bytes
                 } else {
-                    $copy = Get-StoredFile $stored.Value (Get-SaveName $d)
+                    $copy = Get-StoredFile $stored.Value $storedName
                     $bytes = $copy.bytes
                     $c.version = $copy.version
                     $resolvedNote = "stored in $($stored.Value) - the latest release on $repo could not be used"
@@ -760,6 +818,7 @@ foreach ($c in $manifest.components) {
             if (-not $latest) { Write-Note "Falling back to the version pinned in components.json ($($c.version))" }
         }
         if ($null -eq $bytes) { $bytes = Get-Download $d.url $d.fileName $d.sha256 $noCache $d.sha512 }
+        if ($extracted) { [IO.File]::WriteAllBytes((Join-Path $dest (Get-StoredName $d)), $bytes); continue }
         switch ($d.type) {
             'file' {
                 # "saveAs": the file's name in the game folder, when its cached copy has another one (BF42++'s
@@ -1118,6 +1177,8 @@ if ($Standalone) {
     Write-Good "Built $zip"
     Write-Info ("Size:    {0:N0} bytes" -f $zipItem.Length)
     Write-Info ("SHA-256: {0}" -f (Get-Sha256 $zip))
+    # For the release notes: BF42++ and dgVoodoo2 are the latest releases (or the stored copies, warned about above)
+    Write-Info ("Fixes:   BF42++ {0}, DXVK {1}, dgVoodoo2 {2}" -f $versions['VerBF42PP'], $versions['VerDXVK'], $versions['VerDgVoodoo2'])
     Write-Info 'Players extract it anywhere, run BF1942 Options.exe, pick their game folder with Browse... and click Set up.'
     Write-Log @('', "Built $zip")
     exit 0

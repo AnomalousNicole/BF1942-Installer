@@ -41,16 +41,16 @@
     {
       "id": "dgvoodoo2",
       "name": "dgVoodoo2",
-      "version": "v2.87.4",
+      "version": "latest",
       "author": "Dege (dege-diosg)",
       "homepage": "https://github.com/dege-diosg/dgVoodoo2",
       "required": true,
+      "note": "Not pinned: build.ps1 downloads dgVoodoo2_<version>.zip (not the _dbg or _dev64 zips) from the latest release of dege-diosg/dgVoodoo2, verifies the SHA-256 GitHub lists for it and takes MS/x86/D3D8.dll out of it in memory; the zip is never cached or written to disk, as some antivirus products flag files inside it. The release's tag becomes \"version\" (with a \"v\" in front when the tag has none). Every build that gets it stores D3D8.dll in \"stored\" (stored/dgvoodoo2: D3D8.dll, and version.txt with the tag, the repository and the SHA-256 of D3D8.dll), to be committed. When the latest release can't be used, the build ships that stored copy instead.",
       "downloads": [
         {
           "type": "zip",
-          "url": "https://github.com/dege-diosg/dgVoodoo2/releases/download/v2.87.4/dgVoodoo2_87_4.zip",
-          "fileName": "dgVoodoo2_87_4.zip",
-          "sha256": "74AEB464D829DB80E3F4AA8FAE235E6E3B38FC01188776C5C2376BB0DEA0956E",
+          "resolve": { "githubLatest": "dege-diosg/dgVoodoo2", "assetPattern": "^dgVoodoo2_\\d+(_\\d+)*\\.zip$" },
+          "stored": "stored/dgvoodoo2",
           "cache": false,
           "extract": { "MS/x86/D3D8.dll": "D3D8.dll" }
         }
