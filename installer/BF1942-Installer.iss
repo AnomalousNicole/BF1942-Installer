@@ -1665,7 +1665,7 @@ begin
         if (FR.Name <> '.') and (FR.Name <> '..') then begin
           if FR.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
             CopyDir(Source + '\' + FR.Name, Dest + '\' + FR.Name)
-          else if not FileCopy(Source + '\' + FR.Name, Dest + '\' + FR.Name, False) then
+          else if not CopyFile(Source + '\' + FR.Name, Dest + '\' + FR.Name, False) then
             Log('Could not copy ' + Source + '\' + FR.Name);
         end;
       until not FindNext(FR);
