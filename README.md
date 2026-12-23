@@ -44,7 +44,7 @@ cd BF1942-Installer
 For the people who run your `Setup.exe`:
 
 **Graphics fix, chosen automatically**
-- DXVK <!--v:dxvk-->3.2<!--/v--> (the latest release) is installed when the graphics card and its driver can run it, and DXVK <!--v:dxvk2-->2.7.1<!--/v--> on older cards that can only run that one, such as the AMD Radeon RX 400/500 and RX Vega (see [docs/TECHNICAL.md](docs/TECHNICAL.md#2-renderer-detection-dxvk-3x-dxvk-271-or-dgvoodoo2)).
+- DXVK <!--v:dxvk-->3.2.1<!--/v--> (the latest release) is installed when the graphics card and its driver can run it, and DXVK <!--v:dxvk2-->2.7.1<!--/v--> on older cards that can only run that one, such as the AMD Radeon RX 400/500 and RX Vega (see [docs/TECHNICAL.md](docs/TECHNICAL.md#2-renderer-detection-dxvk-3x-dxvk-271-or-dgvoodoo2)).
 - Otherwise dgVoodoo2 is installed, pre-configured with 4x MSAA and 16x anisotropic filtering.
 - If the check can't run at all (usually an antivirus blocking it), Setup asks which one to install, with DXVK as the default.
 
@@ -202,9 +202,9 @@ Five components are deliberately **not** pinned, so that every build ships their
 | Component | Version | Author | Obtained from |
 |---|---|---|---|
 | [BF42++](https://github.com/Casqade/bf42plusplus) | <!--v:bf42pp-->2.1<!--/v--> (latest release, resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
-| [DXVK](https://github.com/doitsujin/dxvk) | <!--v:dxvk-->3.2<!--/v--> (latest release, resolved at build time) | Philip Rebohle (doitsujin) | GitHub release, downloaded for every build; stored `d3d8.dll` and `d3d9.dll` in `stored/dxvk` as fallback |
+| [DXVK](https://github.com/doitsujin/dxvk) | <!--v:dxvk-->3.2.1<!--/v--> (latest release, resolved at build time) | Philip Rebohle (doitsujin) | GitHub release, downloaded for every build; stored `d3d8.dll` and `d3d9.dll` in `stored/dxvk` as fallback |
 | [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | <!--v:dxvk2-->2.7.1<!--/v--> (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
-| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | <!--v:dgvoodoo2-->2.87.6<!--/v--> (latest release, resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
+| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | <!--v:dgvoodoo2-->2.87.8<!--/v--> (latest release, resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
 | HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | DSOAL <!--v:dsoal-->5.3.1.904<!--/v-->, OpenAL Soft <!--v:openalsoft-->1.23.1<!--/v--> | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL) |
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
 | Visual C++ Redistributable (x86) | <!--v:vcredist-->14.44.35211.0<!--/v--> (latest, resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
@@ -219,7 +219,7 @@ Five components are deliberately **not** pinned, so that every build ships their
 | `borderless1942` | [Borderless1942](https://github.com/AnomalousNicole/Borderless1942) | <!--v:borderless1942-->1.3.3<!--/v--> | Turnerj (original), LANCommander, Nicole |
 | `datafield42` | [DataField42](https://github.com/Ahrkylien/BF1942-DataField42) | <!--v:datafield42-->2.1.0<!--/v--> | Ahrkylien |
 | `richpresence` | [Battlefield Rich Presence](https://github.com/community-network/Battlefield-rich-presence) | <!--v:richpresence-->1.6.0<!--/v--> | Gametools Network |
-| `dotnet8` | .NET 8 Desktop Runtime (x64), needed by Rich Presence | <!--v:dotnet-->8.0.31<!--/v--> (latest 8.0.x, resolved at build time) | Microsoft |
+| `dotnet8` | .NET 8 Desktop Runtime (x64), needed by Rich Presence | <!--v:dotnet-->8.0.34<!--/v--> (latest 8.0.x, resolved at build time) | Microsoft |
 
 ### Tracked configuration
 

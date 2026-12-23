@@ -66,7 +66,7 @@ Everything that depends on an optional component is wrapped in `#if Has_<id>` in
 
 | Exit code | Meaning | Setup installs |
 |---|---|---|
-| `0` | At least one non-CPU device can run DXVK 3.x | DXVK <!--v:dxvk-->3.2<!--/v--> |
+| `0` | At least one non-CPU device can run DXVK 3.x | DXVK <!--v:dxvk-->3.2.1<!--/v--> |
 | `10` | None can run DXVK 3.x, but one can run DXVK 2.7.1 (only with `--dxvk2`; not `3`, which is what Windows gives a program that crashed in `abort()`) | DXVK 2.7.1 |
 | `1` | Neither can, or there is no Vulkan | dgVoodoo2 |
 | anything else | The check failed (`2`, `3` from a crashed process, no answer, or the helper can't be extracted or started, which is usually an antivirus blocking it) | Asks, with DXVK 2.7.1 as the default (silent installs take the default): it runs on nearly every card DXVK 3.2 does and on the RX 400/500 and Vega too. The message says Check my graphics card in BF1942 Options tells whether DXVK 3.2 runs |
@@ -100,13 +100,13 @@ From the Vulkan Hardware Database (Windows drivers, read on 30 November 2026):
 
 A card on an older driver than listed gets the next row down until its driver is updated. The DXVK 3.0 release notes warn that AMD's Windows driver for RX 5000/6000 (RDNA1/2) "suffers from severe performance issues" with DXVK 3.x. These cards still get DXVK 3.x (they can run it, and they use the same legacy binding model as with 2.7.1); BF1942 Options can switch them to DXVK 2.7.1.
 
-To override, pass `/RENDERER=dxvk` (DXVK <!--v:dxvk-->3.2<!--/v-->), `/RENDERER=dxvk2` (DXVK <!--v:dxvk2-->2.7.1<!--/v-->) or `/RENDERER=dgvoodoo`. Installing over a game folder that runs dgVoodoo2 (its `d3d8.dll` is identical to the library copy) keeps dgVoodoo2 without the check: it was picked in BF1942 Options or by an earlier Setup, and switching to DXVK could bring a black screen back. DXVK 2.7.1 whose `d3d8.dll` is identical to the library's `DXVK2` copy (`Dxvk2Installed`) is kept the same way when the player picked it: BF1942 Options' Apply writes the renderer it applied to `Options\RendererChoice.txt`, and so does Setup with `/RENDERER` (`WriteRendererChoice`); Setup's own choice deletes the file. Over DXVK 3.x, or a DXVK 2.7.1 that Setup chose itself (or one from before DXVK 3.x), the check runs again, so it becomes DXVK 3.x once the card and its driver can run it.
+To override, pass `/RENDERER=dxvk` (DXVK <!--v:dxvk-->3.2.1<!--/v-->), `/RENDERER=dxvk2` (DXVK <!--v:dxvk2-->2.7.1<!--/v-->) or `/RENDERER=dgvoodoo`. Installing over a game folder that runs dgVoodoo2 (its `d3d8.dll` is identical to the library copy) keeps dgVoodoo2 without the check: it was picked in BF1942 Options or by an earlier Setup, and switching to DXVK could bring a black screen back. DXVK 2.7.1 whose `d3d8.dll` is identical to the library's `DXVK2` copy (`Dxvk2Installed`) is kept the same way when the player picked it: BF1942 Options' Apply writes the renderer it applied to `Options\RendererChoice.txt`, and so does Setup with `/RENDERER` (`WriteRendererChoice`); Setup's own choice deletes the file. Over DXVK 3.x, or a DXVK 2.7.1 that Setup chose itself (or one from before DXVK 3.x), the check runs again, so it becomes DXVK 3.x once the card and its driver can run it.
 
 | Renderer | Files | Configuration |
 |---|---|---|
-| DXVK <!--v:dxvk-->3.2<!--/v--> | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), `dxvk.conf` | `dxvk.enableDescriptorHeap = False`: 3.0 to 3.1.1 turned the descriptor heap on for AMD's Windows driver, which crashed games (DXVK issue #5837); 3.2 turns it off there by default, and the line keeps it off |
+| DXVK <!--v:dxvk-->3.2.1<!--/v--> | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), `dxvk.conf` | `dxvk.enableDescriptorHeap = False`: 3.0 to 3.1.1 turned the descriptor heap on for AMD's Windows driver, which crashed games (DXVK issue #5837); 3.2 turns it off there by default, and the line keeps it off |
 | DXVK <!--v:dxvk2-->2.7.1<!--/v--> (`dxvk2` in `components.json`) | `d3d8.dll`, `d3d9.dll` (from the release's `x32\` folder), the same `dxvk.conf` (`components\dxvk\dxvk.conf`) | 2.7.1 ignores the options it doesn't know |
-| dgVoodoo2 <!--v:dgvoodoo2-->2.87.6<!--/v--> | `D3D8.dll` (from the release's `MS\x86\` folder), `dgVoodoo.conf` | Pre-configured with 4x MSAA and 16x anisotropic filtering |
+| dgVoodoo2 <!--v:dgvoodoo2-->2.87.8<!--/v--> | `D3D8.dll` (from the release's `MS\x86\` folder), `dgVoodoo.conf` | Pre-configured with 4x MSAA and 16x anisotropic filtering |
 
 `dxvk.conf` is only installed when the game folder has none, so a player's settings stay. Setup (`AddDxvkConfLines`) and BF1942 Options add an option a newer `dxvk.conf` sets to the end of an older one, with its comment, when the file doesn't name that option anywhere (also not in a comment, which may be the player's own choice). Nothing else in the file changes. Today that is `dxvk.enableDescriptorHeap = False`.
 
@@ -233,7 +233,7 @@ If none is found, the uninstaller:
 | Scenario | How |
 |---|---|
 | Script and components only | `.\build.ps1 -Quick` |
-| Force a renderer | `Setup.exe /RENDERER=dxvk` (DXVK <!--v:dxvk-->3.2<!--/v-->), `/RENDERER=dxvk2` (DXVK <!--v:dxvk2-->2.7.1<!--/v-->) or `/RENDERER=dgvoodoo` |
+| Force a renderer | `Setup.exe /RENDERER=dxvk` (DXVK <!--v:dxvk-->3.2.1<!--/v-->), `/RENDERER=dxvk2` (DXVK <!--v:dxvk2-->2.7.1<!--/v-->) or `/RENDERER=dgvoodoo` |
 | dgVoodoo2 path | A VM without a Vulkan 1.3 GPU, or `/RENDERER=dgvoodoo` |
 | 32-bit | A 32-bit Windows 10 VM: Borderless1942, DataField42 and Rich Presence must be hidden |
 | Logs | Setup: `%TEMP%\Setup Log YYYY-MM-DD #NNN.txt`. Uninstall: `unins000.exe /LOG="C:\uninstall.log"` |

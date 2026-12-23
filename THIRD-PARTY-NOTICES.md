@@ -10,14 +10,14 @@ This repository contains **no unmodified game files** The third-party binaries i
 | Component | Version | Author | License | Source |
 |---|---|---|---|---|
 | BF42++ | `dsound.dll` of the latest release (<!--v:bf42pp-->2.1<!--/v--> in the last build), or the copy in `stored/bf42pp` | uuuzbf (original bf42plus), Casqade, and sila-skandia (round replays) | No license file published in the repository | https://github.com/Casqade/bf42plusplus (fork of [uuuzbf/bf42plus](https://github.com/uuuzbf/bf42plus)) |
-| DXVK | `x32/d3d8.dll` and `x32/d3d9.dll` of the latest release (<!--v:dxvk-->3.2<!--/v--> in the last build), or the copy in `stored/dxvk`, and of <!--v:dxvk2-->2.7.1<!--/v--> (pinned) | Philip Rebohle and contributors | zlib | https://github.com/doitsujin/dxvk |
-| dgVoodoo2 | `MS/x86/D3D8.dll` of the latest release (<!--v:dgvoodoo2-->2.87.6<!--/v--> in the last build), or the copy in `stored/dgvoodoo2` | Dege | Freeware; see the readme in the release | https://github.com/dege-diosg/dgVoodoo2 |
+| DXVK | `x32/d3d8.dll` and `x32/d3d9.dll` of the latest release (<!--v:dxvk-->3.2.1<!--/v--> in the last build), or the copy in `stored/dxvk`, and of <!--v:dxvk2-->2.7.1<!--/v--> (pinned) | Philip Rebohle and contributors | zlib | https://github.com/doitsujin/dxvk |
+| dgVoodoo2 | `MS/x86/D3D8.dll` of the latest release (<!--v:dgvoodoo2-->2.87.8<!--/v--> in the last build), or the copy in `stored/dgvoodoo2` | Dege | Freeware; see the readme in the release | https://github.com/dege-diosg/dgVoodoo2 |
 | Borderless1942 | <!--v:borderless1942-->1.3.3<!--/v--> | Turnerj (original), LANCommander, Nicole | No license file published | https://github.com/AnomalousNicole/Borderless1942 (fork of LANCommander/Borderless1942, originally Turnerj/Borderless1942) |
 | DataField42 | <!--v:datafield42-->2.1.0<!--/v--> | Ahrkylien | MIT | https://github.com/Ahrkylien/BF1942-DataField42 |
 | Battlefield Rich Presence | <!--v:richpresence-->1.6.0<!--/v--> | Gametools Network | MIT | https://github.com/community-network/Battlefield-rich-presence |
 | DirectX End-User Runtime | June 2010 | Microsoft | Microsoft redistributable terms | https://www.microsoft.com/download/details.aspx?id=8109 |
 | Visual C++ Redistributable (x86) | latest (<!--v:vcredist-->14.44.35211.0<!--/v--> in the last build) | Microsoft | Microsoft redistributable terms | https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist |
-| .NET 8 Desktop Runtime (x64) | latest 8.0.x (<!--v:dotnet-->8.0.31<!--/v--> in the last build) | Microsoft | MIT (.NET) / Microsoft terms | https://dotnet.microsoft.com/download/dotnet/8.0 |
+| .NET 8 Desktop Runtime (x64) | latest 8.0.x (<!--v:dotnet-->8.0.34<!--/v--> in the last build) | Microsoft | MIT (.NET) / Microsoft terms | https://dotnet.microsoft.com/download/dotnet/8.0 |
 | VulkanCheck | `VulkanCheck.exe` of the latest release (<!--v:vulkancheck-->1.4<!--/v--> in the last build), or the copy in `stored/vulkancheck` | AnomalousNicole | See the repository | https://github.com/AnomalousNicole/VulkanCheck |
 
 ## Inside Battlefield 1942 Options
