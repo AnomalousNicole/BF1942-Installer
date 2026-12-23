@@ -1,6 +1,8 @@
 <!doctype html>
 <!-- Source of "Battlefield 1942 Troubleshooting.pdf", which setup puts in the game's manual folder.
-     build.ps1 prints this page to build\manual\ with Microsoft Edge on every build - edit this file, not the PDF. -->
+     build.ps1 prints this page to build\manual\ with Microsoft Edge on every build - edit this file, not the PDF.
+     Each <span data-fill="name"> gets the version of that component in the build (Get-Versions in build.ps1), and a
+     <tr data-needs="name"> row is left out when the build has no version for it (a component the build left out). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -29,7 +31,7 @@
 <h1>Battlefield 1942 Troubleshooting</h1>
 <p class="sub">For the Battlefield 1942 &amp; Expansions installer</p>
 
-<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). It switches the graphics fix between DXVK, the older DXVK 2.7.1 and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI, Borderless1942, the Battle of Britain siren and the Compatibility Profile on or off, changes the font size, sets the game to your screen's resolution and can generate a CD key. Close the game, make your changes and click <b>Apply</b>. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
+<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). It switches the graphics fix between DXVK, the older DXVK <span data-fill="dxvk2">2.7.1</span> and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI, Borderless1942, the Battle of Britain siren and the Compatibility Profile on or off, changes the font size, sets the game to your screen's resolution and can generate a CD key. Close the game, make your changes and click <b>Apply</b>. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
 <p>For DataField42, Battlefield Rich Presence and PunkBuster (if your installer includes them), run the installer again and choose <b>Custom</b>. It installs over your existing game in the same folder, so you don't need to uninstall first. Running the installer again also puts back every fix, with the choices you make in it.</p>
 <p>The game folder is the one you picked during setup. Battlefield 1942 Options shows it under <b>Game folder</b>, and <b>Open game folder</b> opens it. This guide is in its <span class="path">manual</span> folder, next to the game manual.</p>
 
@@ -44,6 +46,7 @@
   <li>Problems during setup</li>
   <li>Uninstalling</li>
   <li>Still stuck? Getting help</li>
+  <li>What this installer includes</li>
 </ol>
 
 <section>
@@ -51,9 +54,9 @@
 <p>The installer picks one of three graphics fixes for your card and its driver:</p>
 <table>
   <tr><th>Graphics fix</th><th>Used for</th></tr>
-  <tr><td><b>DXVK</b> (3.2)</td><td>NVIDIA GeForce GTX 750 / GTX 900 and newer, AMD Radeon RX 5000 and newer, and Intel Iris Xe, UHD 700 series and Arc, with a graphics driver from 2024 or later (Intel: 2025 or later)</td></tr>
-  <tr><td><b>DXVK 2.7.1</b></td><td>AMD Radeon RX 400, RX 500 and RX Vega cards, and the Vega graphics in older Ryzen processors, with a driver from December 2023 or later</td></tr>
-  <tr><td><b>dgVoodoo2</b></td><td>Everything else, such as NVIDIA GTX 600/700, AMD Radeon HD 7000 and R9 200/300, and Intel HD/UHD 600 graphics</td></tr>
+  <tr><td><b>DXVK</b> (<span data-fill="dxvk">3.2</span>)</td><td>NVIDIA GeForce GTX 750 / GTX 900 and newer, AMD Radeon RX 5000 and newer, and Intel Iris Xe, UHD 700 series and Arc, with a graphics driver from 2024 or later (Intel: 2025 or later)</td></tr>
+  <tr><td><b>DXVK <span data-fill="dxvk2">2.7.1</span></b></td><td>AMD Radeon RX 400, RX 500 and RX Vega cards, and the Vega graphics in older Ryzen processors, with a driver from December 2023 or later</td></tr>
+  <tr><td><b>dgVoodoo2</b> (<span data-fill="dgvoodoo2">2.87.6</span>)</td><td>Everything else, such as NVIDIA GTX 600/700, AMD Radeon HD 7000 and R9 200/300, and Intel HD/UHD 600 graphics</td></tr>
 </table>
 <p>A black screen at start-up almost always means DXVK was installed on a card or driver that can't run it.</p>
 <h3>Check</h3>
@@ -152,6 +155,32 @@
   <li>If you get a black screen: <span class="path">BF1942_d3d9.log</span> from the game folder</li>
 </ul>
 <p>See you on the battlefield!</p>
+</section>
+
+<section>
+<h2>10. What this installer includes</h2>
+<p>The versions in this copy of the installer. Optional parts are only listed when the installer includes them. When you ask for help, say which installer you used.</p>
+<table>
+  <tr><th>Component</th><th>Version</th><th>By</th></tr>
+  <tr><td>Battlefield 1942, The Road to Rome, Secret Weapons of WWII</td><td>1.61</td><td>EA / DICE</td></tr>
+  <tr data-needs="bf42pp"><td>BF42++</td><td><span data-fill="bf42pp">2.1</span></td><td>uuuzbf, Casqade and sila-skandia</td></tr>
+  <tr data-needs="dxvk"><td>DXVK</td><td><span data-fill="dxvk">3.2</span></td><td>Philip Rebohle (doitsujin)</td></tr>
+  <tr data-needs="dxvk2"><td>DXVK for older graphics cards</td><td><span data-fill="dxvk2">2.7.1</span></td><td>Philip Rebohle (doitsujin)</td></tr>
+  <tr data-needs="dgvoodoo2"><td>dgVoodoo2</td><td><span data-fill="dgvoodoo2">2.87.6</span></td><td>Dege</td></tr>
+  <tr data-needs="vulkancheck"><td>VulkanCheck (the graphics card check)</td><td><span data-fill="vulkancheck">1.4</span></td><td>AnomalousNicole</td></tr>
+  <tr data-needs="dsoal"><td>DSOAL (3D audio)</td><td><span data-fill="dsoal">5.3.1.904</span></td><td>Chris Robinson (kcat)</td></tr>
+  <tr data-needs="openalsoft"><td>OpenAL Soft (3D audio)</td><td><span data-fill="openalsoft">1.23.1</span></td><td>Chris Robinson (kcat)</td></tr>
+  <tr data-needs="options"><td>Battlefield 1942 Options</td><td><span data-fill="options">1.9.0</span></td><td>AnomalousNicole</td></tr>
+  <tr data-needs="vcredist"><td>Visual C++ Redistributable (x86)</td><td><span data-fill="vcredist">14.44.35211.0</span></td><td>Microsoft</td></tr>
+  <tr><td>DirectX End-User Runtime</td><td>June 2010</td><td>Microsoft</td></tr>
+  <tr data-needs="borderless1942"><td>Borderless1942</td><td><span data-fill="borderless1942">1.3.3</span></td><td>Turnerj, LANCommander and Nicole</td></tr>
+  <tr data-needs="datafield42"><td>DataField42</td><td><span data-fill="datafield42">2.1.0</span></td><td>Ahrkylien</td></tr>
+  <tr data-needs="richpresence"><td>Battlefield Rich Presence</td><td><span data-fill="richpresence">1.6.0</span></td><td>Gametools Network</td></tr>
+  <tr data-needs="dotnet"><td>.NET Desktop Runtime (x64, for Rich Presence)</td><td><span data-fill="dotnet">8.0.31</span></td><td>Microsoft</td></tr>
+  <tr data-needs="punkbuster"><td>Punkbuster42</td><td><span data-fill="punkbuster">2.0.0.32</span></td><td>BF1942 community</td></tr>
+  <tr data-needs="hiresui"><td>Higher resolution UI</td><td><span data-fill="hiresui">0.1</span></td><td>BF1942 community</td></tr>
+  <tr data-needs="inno"><td>Installer built with Inno Setup</td><td><span data-fill="inno">7.1.0</span></td><td>Jordan Russell and Martijn Laan</td></tr>
+</table>
 </section>
 
 </body>

@@ -20,20 +20,23 @@
     {
       "id": "dxvk",
       "name": "DXVK",
-      "version": "v3.2",
+      "version": "latest",
       "author": "Philip Rebohle (doitsujin)",
       "homepage": "https://github.com/doitsujin/dxvk",
       "required": true,
-      "note": "Locked to 3.2, the DXVK release tested with Battlefield 1942 (3.0 to 3.1.1 crash it on AMD). build.ps1 refuses any other version.",
+      "note": "Not pinned: build.ps1 downloads dxvk-<version>.tar.gz (not a dxvk-native tarball) from the latest release of doitsujin/dxvk, verifies the SHA-256 GitHub lists for it and takes x32/d3d8.dll and x32/d3d9.dll out of it in memory (the paths are relative to the tarball's dxvk-<version> folder); the tarball is never cached or written to disk. The release's tag becomes \"version\". Every build that gets it stores the two DLLs in \"stored\" (stored/dxvk: d3d8.dll, d3d9.dll, and version.txt with the tag, the repository and the SHA-256 of each DLL), to be committed. When the latest release can't be used, the build ships that stored copy instead. build.ps1 warns when the latest release is a newer major or minor release than the DXVK VulkanCheck's checks follow ($DxvkCheckedWith, 3.2): compare its adapter checks and test the game before releasing that build. 3.0 to 3.1.1 crashed the game on AMD; components/dxvk/dxvk.conf keeps the descriptor heap off. DXVK 2.7.1 (\"dxvk2\") stays pinned for graphics cards that can't run 3.x.",
       "downloads": [
         {
           "type": "tar.gz",
-          "url": "https://github.com/doitsujin/dxvk/releases/download/v3.2/dxvk-3.2.tar.gz",
-          "fileName": "dxvk-3.2.tar.gz",
-          "sha256": "17449ED21602377971289EB2984750699825AC1BAC3BBFA2426B2BBA0F355692",
+          "resolve": {
+            "githubLatest": "doitsujin/dxvk",
+            "assetPattern": "^dxvk-\\d+(\\.\\d+)*\\.tar\\.gz$"
+          },
+          "stored": "stored/dxvk",
+          "cache": false,
           "extract": {
-            "dxvk-3.2/x32/d3d8.dll": "d3d8.dll",
-            "dxvk-3.2/x32/d3d9.dll": "d3d9.dll"
+            "x32/d3d8.dll": "d3d8.dll",
+            "x32/d3d9.dll": "d3d9.dll"
           }
         }
       ]

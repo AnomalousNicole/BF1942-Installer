@@ -6,16 +6,20 @@
     1. Creates config.json from config.example.json on first run and gives it a unique AppId.
     2. Downloads every component listed in components.json from its official source into
        build\cache and checks its SHA-256. BF42++'s dsound.dll (from the latest release on
-       github.com/Casqade/bf42plusplus), dgVoodoo2's D3D8.dll (from the latest release on
+       github.com/Casqade/bf42plusplus), DXVK's 32-bit d3d8.dll and d3d9.dll (from the latest release on
+       github.com/doitsujin/dxvk), dgVoodoo2's D3D8.dll (from the latest release on
        github.com/dege-diosg/dgVoodoo2) and the .NET 8 Desktop Runtime (the newest 8.0.x patch) are not pinned:
        they are looked up first and checked against the hash their publisher lists, so every installer ships the
-       latest release. The newest BF42++ and dgVoodoo2 a build got are stored in stored\bf42pp and
-       stored\dgvoodoo2, and used when GitHub can't give the latest one.
+       latest release. The newest BF42++, DXVK and dgVoodoo2 a build got are stored in stored\bf42pp,
+       stored\dxvk and stored\dgvoodoo2, and used when GitHub can't give the latest one. DXVK 2.7.1 ("dxvk2"),
+       for graphics cards that can't run DXVK 3.x, stays pinned.
     3. Stages the components in build\deps (downloads + the tracked files in components\).
     4. Detects the optional files you placed in extras\ (Punkbuster42, fonts, ...).
     5. Downloads VulkanCheck.exe, the graphics card check, from the latest release on
        github.com/AnomalousNicole/VulkanCheck (stored in stored\vulkancheck like BF42++), and writes build\generated.iss.
+       Brings the component versions in README.md, docs\TECHNICAL.md and THIRD-PARTY-NOTICES.md up to date.
     6. Prints the guides in docs\manual (the troubleshooting guide) to PDF in build\manual with Microsoft Edge,
+       with the versions of this build filled in,
        and publishes BF1942 Options (installer\BF1942Options, a git submodule), the app that turns the fixes on and off after
        install, to build\options with the .NET 11 SDK.
     7. Runs Inno Setup and writes the installer to output\.
@@ -419,68 +423,88 @@ function Test-X86Program([byte[]]$Bytes) {
     return [BitConverter]::ToUInt32($Bytes, $pe) -eq 0x4550 -and [BitConverter]::ToUInt16($Bytes, $pe + 4) -eq 0x14C
 }
 
-# The one file a "githubLatest" zip download takes out of the zip ("extract" with a single entry), read in memory.
-# $null (with a warning) when the zip can't be opened or lacks it.
-function Get-ZipEntryBytes([byte[]]$Bytes, [string]$Name, $Map) {
-    $entryName = @($Map.PSObject.Properties)[0].Name
+# The files a "githubLatest" zip or .tar.gz download takes out of the archive (the names of its "extract", in that order),
+# read in memory, as an array of byte arrays in the same order. In a .tar.gz the names are relative to the archive's top
+# folder (DXVK's has the version in its name). $null (with a warning) when the archive can't be opened or lacks one.
+function Get-ArchiveEntries([byte[]]$Bytes, [string]$Name, [string]$Type, $Map) {
+    $entries = @($Map.PSObject.Properties | ForEach-Object { $_.Name })
+    $found = @{}
     try {
-        Add-Type -AssemblyName System.IO.Compression
-        $zip = New-Object IO.Compression.ZipArchive (New-Object IO.MemoryStream (, $Bytes))
-        try {
-            $entry = $zip.GetEntry($entryName)
-            if (-not $entry) { Write-Note "'$entryName' was not found in $Name"; return $null }
-            $out = New-Object IO.MemoryStream
-            $in = $entry.Open()
-            try { $in.CopyTo($out) } finally { $in.Dispose() }
-            return , $out.ToArray()
-        } finally { $zip.Dispose() }
+        if ($Type -eq 'tar.gz') {
+            $found = Read-TarGzEntries $Bytes $entries
+        } else {
+            Add-Type -AssemblyName System.IO.Compression
+            $zip = New-Object IO.Compression.ZipArchive (New-Object IO.MemoryStream (, $Bytes))
+            try {
+                foreach ($e in $entries) {
+                    $entry = $zip.GetEntry($e)
+                    if (-not $entry) { continue }
+                    $out = New-Object IO.MemoryStream
+                    $in = $entry.Open()
+                    try { $in.CopyTo($out) } finally { $in.Dispose() }
+                    $found[$e] = $out.ToArray()
+                }
+            } finally { $zip.Dispose() }
+        }
     } catch {
         Write-Note "Could not open $Name ($($_.Exception.Message))"
         return $null
     }
+    $files = @()
+    foreach ($e in $entries) {
+        if (-not $found.ContainsKey($e)) { Write-Note "'$e' was not found in $Name"; return $null }
+        $files += , $found[$e]
+    }
+    return , $files
 }
 
-# Name of the file a "githubLatest" download keeps in its "stored" folder: the one file taken out of a zip, or the
-# file's own name
-function Get-StoredName($Download) {
-    if ($Download.type -eq 'zip') { return @($Download.extract.PSObject.Properties)[0].Value }
-    return Get-SaveName $Download
+# Names of the files a "githubLatest" download keeps in its "stored" folder, in a fixed order: the files taken out of a
+# zip or .tar.gz (the values of its "extract"), or the file's own name
+function Get-StoredNames($Download) {
+    if ($Download.type -in 'zip', 'tar.gz') { return @($Download.extract.PSObject.Properties | ForEach-Object { $_.Value }) }
+    return @(Get-SaveName $Download)
 }
 
 # The stored copy of a "githubLatest" download: a folder in the repository ("stored", e.g. stored\bf42pp) with the
-# file (its saveAs name) and version.txt (the release's tag, the repository and the file's SHA-256). Every build that
-# gets the latest release stores it there (Save-StoredFile); a build that can't uses this copy. Returns
-# { version, bytes }; stops the build when the copy is missing or isn't the file version.txt names.
-function Get-StoredFile([string]$Folder, [string]$Name) {
-    $file = Join-Path $Root (Join-Path $Folder $Name)
+# files and version.txt (the release's tag, the repository and the SHA-256 of each file, one per line in the order of
+# $Names). Every build that gets the latest release stores it there (Save-StoredFile); a build that can't uses this
+# copy. Returns { version, files (byte arrays in the order of $Names), bytes (the first) }; stops the build when the
+# copy is missing or isn't the files version.txt names.
+function Get-StoredFile([string]$Folder, [string[]]$Names) {
     $info = Join-Path $Root (Join-Path $Folder 'version.txt')
-    $rel  = Join-Path $Folder $Name
-    if (-not (Test-Path -LiteralPath $file) -or -not (Test-Path -LiteralPath $info)) {
-        Stop-Build "The latest release could not be used, and $Folder has no stored copy ($Name and version.txt).`n       Restore them with git, or build again with github.com reachable."
+    $missing = @($Names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Root (Join-Path $Folder $_))) })
+    if ($missing.Count -or -not (Test-Path -LiteralPath $info)) {
+        Stop-Build "The latest release could not be used, and $Folder has no stored copy ($($Names -join ', ') and version.txt).`n       Restore them with git, or build again with github.com reachable."
     }
     $lines = @(Get-Content -LiteralPath $info)
-    if ($lines.Count -lt 3) { Stop-Build "$Folder\version.txt needs three lines: the release's tag, the repository and the SHA-256 of $Name. Restore it with git." }
-    $bytes = Read-AllBytes $file
-    $hash = Get-BytesSha256 $bytes
-    $want = $lines[2].Trim().ToUpper()
-    if ($hash -ne $want) { Stop-Build "$rel is not the file its version.txt names (SHA-256 $hash, expected $want). Restore both with git." }
-    return [pscustomobject]@{ version = $lines[0].Trim(); bytes = $bytes }
+    if ($lines.Count -lt 2 + $Names.Count) { Stop-Build "$Folder\version.txt needs the release's tag, the repository and the SHA-256 of $($Names -join ', '), one per line. Restore it with git." }
+    $files = @()
+    for ($i = 0; $i -lt $Names.Count; $i++) {
+        $bytes = Read-AllBytes (Join-Path $Root (Join-Path $Folder $Names[$i]))
+        $hash = Get-BytesSha256 $bytes
+        $want = $lines[2 + $i].Trim().ToUpper()
+        if ($hash -ne $want) { Stop-Build "$(Join-Path $Folder $Names[$i]) is not the file its version.txt names (SHA-256 $hash, expected $want). Restore both with git." }
+        $files += , $bytes
+    }
+    return [pscustomobject]@{ version = $lines[0].Trim(); files = $files; bytes = $files[0] }
 }
 
-# Stores the latest release's file as the copy to fall back on, when it isn't the stored one already. The new files
-# show as changes in git, to be committed.
-function Save-StoredFile([string]$Folder, [string]$Name, [string]$Version, [string]$Repo, [string]$Sha256, [byte[]]$Bytes) {
+# Stores the latest release's files as the copy to fall back on, when they aren't the stored one already. The new
+# files show as changes in git, to be committed.
+function Save-StoredFile([string]$Folder, [string[]]$Names, [string]$Version, [string]$Repo, [object[]]$Files) {
     $dir  = Join-Path $Root $Folder
-    $file = Join-Path $dir $Name
     $info = Join-Path $dir 'version.txt'
-    $lines = @($Version, "https://github.com/$Repo", $Sha256.ToUpper())
-    if ((Test-Path -LiteralPath $file) -and (Test-Path -LiteralPath $info) -and
-        (@(Get-Content -LiteralPath $info) -join "`n") -eq ($lines -join "`n") -and
-        (Get-BytesSha256 (Read-AllBytes $file)) -eq $lines[2]) { return }
+    $lines = @($Version, "https://github.com/$Repo") + @($Files | ForEach-Object { Get-BytesSha256 $_ })
+    $same = (Test-Path -LiteralPath $info) -and (@(Get-Content -LiteralPath $info) -join "`n") -eq ($lines -join "`n")
+    for ($i = 0; $same -and $i -lt $Names.Count; $i++) {
+        $path = Join-Path $dir $Names[$i]
+        $same = (Test-Path -LiteralPath $path) -and (Get-BytesSha256 (Read-AllBytes $path)) -eq $lines[2 + $i]
+    }
+    if ($same) { return }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    [IO.File]::WriteAllBytes($file, $Bytes)
+    for ($i = 0; $i -lt $Names.Count; $i++) { [IO.File]::WriteAllBytes((Join-Path $dir $Names[$i]), $Files[$i]) }
     [IO.File]::WriteAllLines($info, $lines, (New-Object Text.UTF8Encoding $false))
-    Write-Note "Stored $Name of $Version in $Folder as the copy to fall back on - commit $Name and version.txt there"
+    Write-Note "Stored $($Names -join ', ') of $Version in $Folder as the copy to fall back on - commit them and version.txt there"
 }
 
 # Warns when a GitHub repository has published a newer release than the pinned version. The build still
@@ -500,6 +524,106 @@ function Test-NewerRelease([string]$Name, [string]$Repo, [string]$Pinned) {
     $newer = if ([version]::TryParse($have, [ref]$a) -and [version]::TryParse($new, [ref]$b)) { $b -gt $a } else { $new -ne $have }
     if ($newer) { Write-Note "$Name $latest is available (this build uses $Pinned): https://github.com/$Repo/releases/latest" }
     else { Write-Info "  $Name $Pinned is the latest release on $Repo" }
+}
+
+# The version in a program file's version resource ("2, 0, 0, 32" becomes 2.0.0.32), or $null
+function Get-FileVersionText([string]$Path) {
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return $null }
+    $info = (Get-Item -LiteralPath $Path).VersionInfo
+    $v = if ($info.ProductVersion) { $info.ProductVersion } else { $info.FileVersion }
+    if (-not $v) { return $null }
+    return (($v -replace ',\s*', '.') -split '[\s+]')[0]
+}
+
+# The version of every bundled component that has one, by the name the documents use for it (<span data-fill="name">
+# in the guides in docs\manual, <!--v:name-->...<!--/v--> in the Markdown documents): the release this build resolved
+# for the unpinned ones (or the stored copy it fell back on), the version in components.json for the pinned ones, the
+# version resource of a bundled program, and the BF1942 Options release (git describe of its submodule). Without the
+# leading "v"; a component without a version (or left out of this build) is left out.
+function Get-Versions {
+    $byId = @{}
+    foreach ($c in @($script:manifest.components)) { $byId[$c.id] = $c }
+    $ver = { param($id) if ($byId.ContainsKey($id) -and $byId[$id].version -and $byId[$id].version -ne 'latest') { "$($byId[$id].version)".TrimStart('v') } }
+    $v = [ordered]@{
+        'bf42pp'         = & $ver 'bf42pp'
+        'dxvk'           = & $ver 'dxvk'
+        'dxvk2'          = & $ver 'dxvk2'
+        'dgvoodoo2'      = & $ver 'dgvoodoo2'
+        'vulkancheck'    = if ($script:vkVersion) { "$script:vkVersion".TrimStart('v') } else { $null }
+        'dsoal'          = Get-FileVersionText (Join-Path $Root 'components\hrtf\dsound_next.dll')
+        'openalsoft'     = Get-FileVersionText (Join-Path $Root 'components\hrtf\dsoal-aldrv.dll')
+        'vcredist'       = $null
+        'dotnet'         = & $ver 'dotnet8'
+        'borderless1942' = & $ver 'borderless1942'
+        'datafield42'    = & $ver 'datafield42'
+        'richpresence'   = & $ver 'richpresence'
+        'punkbuster'     = Get-FileVersionText (Join-Path $Extras 'Punkbuster42\Punkbuster42.exe')
+        'hiresui'        = $null
+        'options'        = $null
+        'inno'           = if (Get-InnoVersion) { "$(Get-InnoVersion)" } else { $null }
+    }
+    # The Visual C++ redistributable isn't pinned: its version is the one in the file this build downloaded
+    if ($byId.ContainsKey('vcredist')) {
+        $vc = @($byId['vcredist'].downloads | Where-Object { $_.type -eq 'file' }) | Select-Object -First 1
+        if ($vc) { $v['vcredist'] = Get-FileVersionText (Join-Path $DepsDir "vcredist\$(Get-SaveName $vc)") }
+    }
+    # Higher resolution UI has its version in its name ("Higher resolution UI 0.1")
+    $ui = @($script:manifest.extras | Where-Object { $_.id -eq 'hiresui' }) | Select-Object -First 1
+    if ($ui -and "$($ui.name)" -match '(\d+(\.\d+)+)\s*$') { $v['hiresui'] = $Matches[1] }
+    # BF1942 Options: the release tag of its repository (with the commits since, when the submodule is past it)
+    $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { $tag = & git -C (Join-Path $Root 'installer\BF1942Options') describe --tags 2>$null } finally { $ErrorActionPreference = $eap }
+    if ($LASTEXITCODE -eq 0 -and $tag) { $v['options'] = "$tag".Trim() -replace '^v', '' }
+    foreach ($k in @($v.Keys)) { if (-not $v[$k]) { $v.Remove($k) } }
+    return $v
+}
+
+# Replaces every <span data-fill="name">...</span> in an HTML document with the value of that name (HTML-encoded),
+# without the span; a name with no value keeps the text written in the span, with a warning. A <tr data-needs="name">
+# row is left out when that name has no value.
+function Expand-Fills([string]$Text, $Values, [string]$Label) {
+    # A table row <tr data-needs="name"> (on one line) is left out when there is no version for that name: a component
+    # this build left out
+    $Text = [regex]::Replace($Text, '[ \t]*<tr data-needs="([a-z0-9-]+)">.*?</tr>\r?\n?', {
+        param($m)
+        if ($Values[$m.Groups[1].Value]) { return $m.Value -replace ' data-needs="[a-z0-9-]+"', '' }
+        return ''
+    })
+    $missing = New-Object System.Collections.Generic.List[string]
+    $Text = [regex]::Replace($Text, '<span data-fill="([a-z0-9-]+)">([^<]*)</span>', {
+        param($m)
+        $v = $Values[$m.Groups[1].Value]
+        if ($v) { return [Net.WebUtility]::HtmlEncode($v) }
+        $missing.Add($m.Groups[1].Value)
+        return $m.Groups[2].Value
+    })
+    foreach ($name in ($missing | Select-Object -Unique)) { Write-Note "${Label}: no version for data-fill=""$name"" (left out of this build?) - the text written in the guide is used" }
+    return $Text
+}
+
+# Brings the versions in the Markdown documents up to date: each <!--v:name-->...<!--/v--> (name in lower case; the
+# documents write NAME when they describe the marker) gets the version of that component (Get-Versions). A changed file
+# shows as a change in git, to be committed.
+function Update-DocVersions($Values) {
+    $utf8 = New-Object Text.UTF8Encoding $false
+    foreach ($doc in 'README.md', 'docs\TECHNICAL.md', 'THIRD-PARTY-NOTICES.md') {
+        $path = Join-Path $Root $doc
+        if (-not (Test-Path -LiteralPath $path)) { continue }
+        $text = [IO.File]::ReadAllText($path, $utf8)
+        $missing = New-Object System.Collections.Generic.List[string]
+        $new = [regex]::Replace($text, '<!--v:([a-z0-9-]+)-->(.*?)<!--/v-->', {
+            param($m)
+            $v = $Values[$m.Groups[1].Value]
+            if ($v) { return "<!--v:$($m.Groups[1].Value)-->$v<!--/v-->" }
+            $missing.Add($m.Groups[1].Value)
+            return $m.Value
+        })
+        foreach ($name in ($missing | Select-Object -Unique)) { Write-Info "${doc}: no version for <!--v:$name--> in this build (left out?) - kept as it is" }
+        if ($new -ne $text) {
+            [IO.File]::WriteAllText($path, $new, $utf8)
+            Write-Note "Updated the component versions in $doc - commit it"
+        } else { Write-Info "$doc has the current versions" }
+    }
 }
 
 # 7-Zip for -Package7z: an installed 7z.exe, or the standalone console build in build\tools.
@@ -579,6 +703,39 @@ function Expand-TarEntries([byte[]]$Bytes, [string]$Name, $Map, [string]$Dest) {
             Copy-Item -LiteralPath (Join-Path $tmp $pair.Name) -Destination (Join-Path $Dest $pair.Value)
         }
     } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+# The files named in $Names, read from a .tar.gz in memory (never written to disk), as a hashtable name -> bytes. A name
+# is relative to the archive's top folder (dxvk-3.2/x32/d3d8.dll is found as x32/d3d8.dll). Plain ustar/GNU entries are
+# read; pax and GNU long-name headers are skipped with their data.
+function Read-TarGzEntries([byte[]]$Bytes, [string[]]$Names) {
+    $gz = New-Object IO.Compression.GZipStream ((New-Object IO.MemoryStream (, $Bytes)), [IO.Compression.CompressionMode]::Decompress)
+    $tarStream = New-Object IO.MemoryStream
+    try { $gz.CopyTo($tarStream) } finally { $gz.Dispose() }
+    $tar = $tarStream.ToArray()
+    $ascii = [Text.Encoding]::ASCII
+    $found = @{}
+    $pos = 0
+    while ($pos + 512 -le $tar.Length) {
+        if ($tar[$pos] -eq 0) { break }   # two empty blocks end the archive
+        $name   = $ascii.GetString($tar, $pos, 100).Split([char]0)[0]
+        $prefix = $ascii.GetString($tar, $pos + 345, 155).Split([char]0)[0]
+        if ($ascii.GetString($tar, $pos + 257, 5) -eq 'ustar' -and $prefix) { $name = "$prefix/$name" }
+        $sizeText = $ascii.GetString($tar, $pos + 124, 12).Split([char]0)[0].Trim()
+        $size = if ($sizeText) { [Convert]::ToInt64($sizeText, 8) } else { 0 }
+        $type = [char]$tar[$pos + 156]
+        $data = $pos + 512
+        if (($type -eq '0' -or $type -eq [char]0) -and $data + $size -le $tar.Length) {
+            $rel = ($name -replace '^\./', '') -replace '^[^/]+/', ''
+            if ($Names -contains $rel) {
+                $file = New-Object byte[] $size
+                [Array]::Copy($tar, $data, $file, 0, $size)
+                $found[$rel] = $file
+            }
+        }
+        $pos = $data + [long][Math]::Ceiling($size / 512) * 512
+    }
+    return $found
 }
 
 # The June 2010 DirectX redistributable is a self-extracting archive
@@ -734,10 +891,9 @@ Write-Step 'Components'
 $manifest = Get-Content -LiteralPath (Join-Path $Root 'components.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 New-Item -ItemType Directory -Force -Path $CacheDir, $DepsDir | Out-Null
 
-# DXVK 3.2 is the release tested with Battlefield 1942 (3.0 to 3.1.1 crash it on AMD), and DXVK 2.7.1 ("dxvk2") is for
-# graphics cards whose driver can't run 3.x - never build with other versions
-foreach ($lock in @(@('dxvk', '3.2', 'other DXVK releases are untested with Battlefield 1942, and 3.0 to 3.1.1 crash it on AMD'),
-                    @('dxvk2', '2.7.1', 'it is the DXVK for graphics cards whose driver cannot run DXVK 3.x'))) {
+# DXVK ("dxvk") is the latest release, like BF42++ and dgVoodoo2. DXVK 2.7.1 ("dxvk2") is for graphics cards whose driver
+# can't run 3.x, the fallback for those cards - never build it with another version
+foreach ($lock in @(, @('dxvk2', '2.7.1', 'it is the DXVK for graphics cards whose driver cannot run DXVK 3.x'))) {
     $dxvk = @($manifest.components | Where-Object { $_.id -eq $lock[0] })
     if ($dxvk.Count -ne 1 -or $dxvk[0].version.TrimStart('v') -ne $lock[1] -or
         @($dxvk[0].downloads | Where-Object { $_.url -notlike "*/v$($lock[1])/*" }).Count -gt 0) {
@@ -773,7 +929,7 @@ foreach ($c in $manifest.components) {
         $cacheSetting = $d.PSObject.Properties['cache']
         if ($cacheSetting -and $cacheSetting.Value -eq $false) { $noCache = $true }
         $bytes = $null
-        # A "githubLatest" zip: the one file of its "extract" is taken out in memory, and that file is what is stored
+        # A "githubLatest" zip or .tar.gz: the files of its "extract" are taken out in memory, and those are what is stored
         $extracted = $false
         if ($resolve -and $resolve.Value) {
             $how = $resolve.Value.PSObject.Properties
@@ -783,28 +939,36 @@ foreach ($c in $manifest.components) {
                 $repo = $resolve.Value.githubLatest
                 $stored = $d.PSObject.Properties['stored']
                 if (-not $stored -or -not $stored.Value) { Stop-Build "The ""githubLatest"" download of $($c.id) in components.json needs ""stored"" (a folder for the copy to fall back on)." }
-                if ($d.type -notin 'file', 'zip') { Stop-Build "The ""githubLatest"" download of $($c.id) in components.json must be a ""file"" or a ""zip""." }
-                if ($d.type -eq 'zip' -and @($d.extract.PSObject.Properties).Count -ne 1) { Stop-Build "The ""githubLatest"" zip of $($c.id) in components.json must ""extract"" exactly one file." }
-                $storedName = Get-StoredName $d
+                if ($d.type -notin 'file', 'zip', 'tar.gz') { Stop-Build "The ""githubLatest"" download of $($c.id) in components.json must be a ""file"", a ""zip"" or a ""tar.gz""." }
+                if ($d.type -ne 'file' -and @($d.extract.PSObject.Properties).Count -lt 1) { Stop-Build "The ""githubLatest"" $($d.type) of $($c.id) in components.json must ""extract"" at least one file." }
+                # An archive is never cached or written to disk (some antivirus products flag files inside dgVoodoo2's zip)
+                if ($d.type -ne 'file') { $noCache = $true }
+                $storedNames = @(Get-StoredNames $d)
+                $files = $null
                 $latest = Resolve-GitHubRelease $resolve.Value $c.id
                 if ($latest) { $bytes = Get-Download $latest.url $latest.fileName $latest.sha256 $noCache $null -NoStop }
-                if ($bytes -and $d.type -eq 'zip') { $bytes = Get-ZipEntryBytes $bytes $latest.fileName $d.extract }
-                if ($bytes -and -not (Test-X86Program $bytes)) {
-                    Write-Note "$storedName of $($c.name) $($latest.version) is not a 32-bit Windows program file"
-                    $bytes = $null
+                # (assigned inside the branches: an "if" used as a value would unroll the array of byte arrays)
+                if ($bytes -and $d.type -eq 'file') { $files = @(, $bytes) }
+                elseif ($bytes) { $files = Get-ArchiveEntries $bytes $latest.fileName $d.type $d.extract }
+                for ($i = 0; $files -and $i -lt $files.Count; $i++) {
+                    if (-not (Test-X86Program $files[$i])) {
+                        Write-Note "$($storedNames[$i]) of $($c.name) $($latest.version) is not a 32-bit Windows program file"
+                        $files = $null
+                    }
                 }
-                $extracted = $d.type -eq 'zip'
-                if ($bytes) {
+                $extracted = $d.type -ne 'file'
+                if ($files) {
                     $c.version = $latest.version
                     $resolvedNote = "latest release on $repo, SHA-256 from GitHub"
-                    Save-StoredFile $stored.Value $storedName $latest.version $repo (Get-BytesSha256 $bytes) $bytes
+                    Save-StoredFile $stored.Value $storedNames $latest.version $repo $files
                 } else {
-                    $copy = Get-StoredFile $stored.Value $storedName
-                    $bytes = $copy.bytes
+                    $copy = Get-StoredFile $stored.Value $storedNames
+                    $files = $copy.files
                     $c.version = $copy.version
                     $resolvedNote = "stored in $($stored.Value) - the latest release on $repo could not be used"
                     Write-Note "Using $($c.name) $($copy.version), stored in $($stored.Value), instead of the latest release"
                 }
+                $bytes = $files[0]
                 $latest = $true
             } elseif ($how['channel'] -and $how['channel'].Value) {
                 $latest = Resolve-DotnetRelease $resolve.Value
@@ -822,7 +986,10 @@ foreach ($c in $manifest.components) {
             if (-not $latest) { Write-Note "Falling back to the version pinned in components.json ($($c.version))" }
         }
         if ($null -eq $bytes) { $bytes = Get-Download $d.url $d.fileName $d.sha256 $noCache $d.sha512 }
-        if ($extracted) { [IO.File]::WriteAllBytes((Join-Path $dest (Get-StoredName $d)), $bytes); continue }
+        if ($extracted) {
+            for ($i = 0; $i -lt $storedNames.Count; $i++) { [IO.File]::WriteAllBytes((Join-Path $dest $storedNames[$i]), $files[$i]) }
+            continue
+        }
         switch ($d.type) {
             'file' {
                 # "saveAs": the file's name in the game folder, when its cached copy has another one (BF42++'s
@@ -859,6 +1026,15 @@ foreach ($c in $manifest.components) {
     # "checkLatest": a GitHub owner/repo whose newest release is compared with the pinned version
     $check = $c.PSObject.Properties['checkLatest']
     if ($check -and $check.Value) { Test-NewerRelease $c.name $check.Value $c.version }
+}
+# VulkanCheck's DXVK 3.x checks follow the adapter checks of this DXVK release (src/dxvk/dxvk_device_info.cpp). A newer
+# major or minor release may check for more: compare them, update VulkanCheck, test the game, then raise this.
+$DxvkCheckedWith = [version]'3.2'
+if ($included.ContainsKey('dxvk')) {
+    $dxvkVer = [version](("$($included['dxvk'].version)".TrimStart('v') -split '[^\d.]')[0] + '.0')
+    if ((New-Object Version $dxvkVer.Major, $dxvkVer.Minor) -gt $DxvkCheckedWith) {
+        Write-Note "DXVK $($included['dxvk'].version) is newer than DXVK $DxvkCheckedWith, which VulkanCheck's checks follow. Compare DXVK's src/dxvk/dxvk_device_info.cpp with VulkanCheck and test the game before releasing; then raise `$DxvkCheckedWith in build.ps1."
+    }
 }
 foreach ($c in $included.Values) {
     foreach ($r in @($c.PSObject.Properties['requires'] | ForEach-Object { $_.Value })) {
@@ -909,10 +1085,10 @@ if ($vkBytes -and -not (Test-X86Program $vkBytes)) {
 }
 if ($vkBytes) {
     $vkVersion = $vkLatest.version
-    Save-StoredFile 'stored\vulkancheck' 'VulkanCheck.exe' $vkVersion $vkRepo (Get-BytesSha256 $vkBytes) $vkBytes
+    Save-StoredFile 'stored\vulkancheck' @('VulkanCheck.exe') $vkVersion $vkRepo @(, $vkBytes)
     Write-Good "+ VulkanCheck $vkVersion (latest release on $vkRepo, SHA-256 from GitHub)"
 } else {
-    $copy = Get-StoredFile 'stored\vulkancheck' 'VulkanCheck.exe'
+    $copy = Get-StoredFile 'stored\vulkancheck' @('VulkanCheck.exe')
     $vkBytes = $copy.bytes
     $vkVersion = $copy.version
     Write-Note "Using VulkanCheck $vkVersion, stored in stored\vulkancheck, instead of the latest release"
@@ -925,6 +1101,13 @@ $vkInfo = (Get-Item -LiteralPath $vkExe).VersionInfo
 if ((New-Object Version $vkInfo.FileMajorPart, $vkInfo.FileMinorPart) -lt [version]'1.4') {
     Stop-Build "VulkanCheck $vkVersion is too old: DXVK 3.x needs VulkanCheck 1.4 or later (--dxvk2). Release VulkanCheck 1.4 first (build.ps1 -Release in github.com/AnomalousNicole/VulkanCheck)."
 }
+
+# ---------------------------------------------------------------------------------------------
+# 5b. Component versions in the documents
+# ---------------------------------------------------------------------------------------------
+Write-Step 'Component versions in README.md, docs\TECHNICAL.md and THIRD-PARTY-NOTICES.md'
+$docVersions = Get-Versions
+Update-DocVersions $docVersions
 
 # ---------------------------------------------------------------------------------------------
 # 6. build\generated.iss (settings + versions for the Inno Setup script)
@@ -1056,9 +1239,17 @@ $edge = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, (Join-Path $env:LOCALAPPD
 if (-not $edge) { Stop-Build 'Microsoft Edge was not found - it is needed to print the guides in docs\manual to PDF.' }
 New-Item -ItemType Directory -Force -Path $ManualDir | Out-Null
 Get-ChildItem -LiteralPath $ManualDir -Filter '*.pdf' | Remove-Item -Force
+# Each page's <span data-fill="name"> gets the version of that component in this build (Get-Versions), in a copy in
+# build\manual-html that Edge prints
+$manualHtml = Join-Path $BuildDir 'manual-html'
+if (Test-Path -LiteralPath $manualHtml) { Remove-Item -LiteralPath $manualHtml -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $manualHtml | Out-Null
 foreach ($page in Get-ChildItem -LiteralPath (Join-Path $Root 'docs\manual') -Filter '*.html') {
     $pdf = Join-Path $ManualDir ([IO.Path]::ChangeExtension($page.Name, '.pdf'))
-    $edgeArgs = '--headless --disable-gpu --no-first-run --no-pdf-header-footer --user-data-dir="{0}" --print-to-pdf="{1}" "{2}"' -f (Join-Path $BuildDir 'edge-profile'), $pdf, ([Uri]$page.FullName).AbsoluteUri
+    $copy = Join-Path $manualHtml $page.Name
+    $utf8 = New-Object Text.UTF8Encoding $false
+    [IO.File]::WriteAllText($copy, (Expand-Fills ([IO.File]::ReadAllText($page.FullName, $utf8)) $docVersions $page.Name), $utf8)
+    $edgeArgs = '--headless --disable-gpu --no-first-run --no-pdf-header-footer --user-data-dir="{0}" --print-to-pdf="{1}" "{2}"' -f (Join-Path $BuildDir 'edge-profile'), $pdf, ([Uri]$copy).AbsoluteUri
     Start-Process -FilePath $edge -ArgumentList $edgeArgs -Wait -WindowStyle Hidden
     if (-not (Test-Path -LiteralPath $pdf) -or (Get-Item -LiteralPath $pdf).Length -eq 0) { Stop-Build "Edge did not print $($page.Name) to PDF." }
     Write-Good ("{0} ({1:N0} KB)" -f [IO.Path]::GetFileName($pdf), ((Get-Item -LiteralPath $pdf).Length / 1KB))

@@ -44,7 +44,7 @@ cd BF1942-Installer
 For the people who run your `Setup.exe`:
 
 **Graphics fix, chosen automatically**
-- DXVK 3.2 is installed when the graphics card and its driver can run it, and DXVK 2.7.1 on older cards that can only run that one, such as the AMD Radeon RX 400/500 and RX Vega (see [docs/TECHNICAL.md](docs/TECHNICAL.md#2-renderer-detection-dxvk-32-dxvk-271-or-dgvoodoo2)).
+- DXVK <!--v:dxvk-->3.2<!--/v--> (the latest release) is installed when the graphics card and its driver can run it, and DXVK <!--v:dxvk2-->2.7.1<!--/v--> on older cards that can only run that one, such as the AMD Radeon RX 400/500 and RX Vega (see [docs/TECHNICAL.md](docs/TECHNICAL.md#2-renderer-detection-dxvk-3x-dxvk-271-or-dgvoodoo2)).
 - Otherwise dgVoodoo2 is installed, pre-configured with 4x MSAA and 16x anisotropic filtering.
 - If the check can't run at all (usually an antivirus blocking it), Setup asks which one to install, with DXVK as the default.
 
@@ -186,11 +186,13 @@ Eight pages, from Welcome to Finish. **[docs/WIZARD.md](docs/WIZARD.md) walks th
 
 The versions are pinned in [`components.json`](components.json), and each download is checked against its SHA-256.
 
-Four components are deliberately **not** pinned, so that every build ships their current release: BF42++, dgVoodoo2 and two Microsoft runtimes, which get security updates.
+Five components are deliberately **not** pinned, so that every build ships their current release: BF42++, DXVK, dgVoodoo2 and two Microsoft runtimes, which get security updates. DXVK 2.7.1 (`dxvk2`), for graphics cards that can't run DXVK 3.x, stays pinned.
 
 - **BF42++** is the latest release of [Casqade/bf42plusplus](https://github.com/Casqade/bf42plusplus/releases): BF42++ by uuuzbf, Casqade and sila-skandia, with sila-skandia's round replay recorder. `build.ps1` asks GitHub for the latest release on every build and takes its `dsound.dll`, checked against the SHA-256 GitHub lists for it. The release's tag becomes the version on the welcome, components and credits pages. A new release is picked up by the next build, with nothing to change here. The newest `dsound.dll` a build got is stored in `stored/bf42pp` with a `version.txt` (the tag, the repository and the SHA-256); when a build stores a new one it says so, and the two files should be committed. When the latest release can't be used (GitHub can't be reached, the release has no `dsound.dll` or no SHA-256 for it, or the download fails or doesn't match), the build ships the stored copy and warns. Only `dsound.dll` is installed: the releases' `bf42++.zip` is BF42++'s other way of starting the game, with `bf42++.exe` (as [Casqade's README](https://github.com/Casqade/bf42plusplus) explains), and its `bf42++BlackScreen.exe` is only used that way, so Setup removes the copy an earlier install left. `bf42++.ini` stays in `components/bf42pp`.
 
 - **dgVoodoo2** is the latest release of [dege-diosg/dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2/releases) by Dege. `build.ps1` asks GitHub for the latest release on every build and downloads its `dgVoodoo2_<version>.zip` (not the `_dbg` or `_dev64` zips), checked against the SHA-256 GitHub lists for it. The zip is only opened in memory, never saved, and `MS/x86/D3D8.dll` is taken out of it. The release's tag becomes the version, with a `v` in front when the tag has none (dgVoodoo2 tags some releases `2.87.6`). The newest `D3D8.dll` a build got is stored in `stored/dgvoodoo2` with a `version.txt` (the tag, the repository and the DLL's SHA-256), and used the same way as BF42++'s. `dgVoodoo.conf` stays in `components/dgvoodoo2`; it was written for v2.87.4 and newer releases read it as it is.
+
+- **DXVK** is the latest release of [doitsujin/dxvk](https://github.com/doitsujin/dxvk/releases) by Philip Rebohle. `build.ps1` asks GitHub for the latest release on every build and downloads its `dxvk-<version>.tar.gz`, checked against the SHA-256 GitHub lists for it. The tarball is only opened in memory, never saved, and `x32/d3d8.dll` and `x32/d3d9.dll` are taken out of it. The newest DLLs a build got are stored in `stored/dxvk` with a `version.txt` (the tag, the repository and the SHA-256 of each DLL), and used the same way as BF42++'s. `dxvk.conf` stays in `components/dxvk`; it keeps the descriptor heap off, which 3.0 to 3.1.1 turned on for AMD's Windows driver and which crashed the game. VulkanCheck's checks follow DXVK 3.2's: when the latest release is a newer minor or major release (3.3, 4.0), the build warns, so you can compare its adapter checks with VulkanCheck and test the game before you ship that build (then raise `$DxvkCheckedWith` in `build.ps1`).
 
 - **Visual C++ Redistributable (x86)** comes from `aka.ms/vs/17/release/vc_redist.x86.exe`, which always serves the latest 14.4x release. It cannot be hash-pinned, so `build.ps1` requires a valid Microsoft Authenticode signature, and the installer reads the version out of the `.exe`.
 - **.NET 8 Desktop Runtime** is looked up in Microsoft's [.NET 8.0 release feed](https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json) at build time: the newest 8.0.x patch is downloaded and verified against the SHA-512 that feed publishes, plus the signature. The channel is fixed at `8.0`, so this never moves to another major version. The `url`/`sha256` in `components.json` are only the fallback for when the feed cannot be reached, and the build warns as .NET 8's end-of-support date (2026-11-10) comes closer.
@@ -199,23 +201,25 @@ Four components are deliberately **not** pinned, so that every build ships their
 
 | Component | Version | Author | Obtained from |
 |---|---|---|---|
-| [BF42++](https://github.com/Casqade/bf42plusplus) | latest release (resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
-| [DXVK](https://github.com/doitsujin/dxvk) | v3.2 (locked) | Philip Rebohle (doitsujin) | GitHub release |
-| [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | v2.7.1 (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
-| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | latest release (resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
-| HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | OpenAL Soft 1.23.1 | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL) |
+| [BF42++](https://github.com/Casqade/bf42plusplus) | <!--v:bf42pp-->2.1<!--/v--> (latest release, resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
+| [DXVK](https://github.com/doitsujin/dxvk) | <!--v:dxvk-->3.2<!--/v--> (latest release, resolved at build time) | Philip Rebohle (doitsujin) | GitHub release, downloaded for every build; stored `d3d8.dll` and `d3d9.dll` in `stored/dxvk` as fallback |
+| [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | <!--v:dxvk2-->2.7.1<!--/v--> (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
+| [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | <!--v:dgvoodoo2-->2.87.6<!--/v--> (latest release, resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
+| HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | DSOAL <!--v:dsoal-->5.3.1.904<!--/v-->, OpenAL Soft <!--v:openalsoft-->1.23.1<!--/v--> | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL) |
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
-| Visual C++ Redistributable (x86) | latest (resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
+| Visual C++ Redistributable (x86) | <!--v:vcredist-->14.44.35211.0<!--/v--> (latest, resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
+| [VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) | <!--v:vulkancheck-->1.4<!--/v--> (latest release, resolved at build time) | AnomalousNicole | GitHub release, downloaded for every build; stored copy in `stored/vulkancheck` as fallback |
+| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.9.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
 
 ### Optional (leave out with `exclude`)
 
 | Id | Component | Version | Author |
 |---|---|---|---|
 | `bobsiren` | Battle of Britain - disable siren: the Battle of Britain map without the air raid siren. Included in `components/bobsiren` | | Nicole @ MoonGamers |
-| `borderless1942` | [Borderless1942](https://github.com/AnomalousNicole/Borderless1942) | 1.3.3 | Turnerj (original), LANCommander, Nicole |
-| `datafield42` | [DataField42](https://github.com/Ahrkylien/BF1942-DataField42) | v2.1.0 | Ahrkylien |
-| `richpresence` | [Battlefield Rich Presence](https://github.com/community-network/Battlefield-rich-presence) | v1.6.0 | Gametools Network |
-| `dotnet8` | .NET 8 Desktop Runtime (x64), needed by Rich Presence | latest 8.0.x (resolved at build time) | Microsoft |
+| `borderless1942` | [Borderless1942](https://github.com/AnomalousNicole/Borderless1942) | <!--v:borderless1942-->1.3.3<!--/v--> | Turnerj (original), LANCommander, Nicole |
+| `datafield42` | [DataField42](https://github.com/Ahrkylien/BF1942-DataField42) | <!--v:datafield42-->2.1.0<!--/v--> | Ahrkylien |
+| `richpresence` | [Battlefield Rich Presence](https://github.com/community-network/Battlefield-rich-presence) | <!--v:richpresence-->1.6.0<!--/v--> | Gametools Network |
+| `dotnet8` | .NET 8 Desktop Runtime (x64), needed by Rich Presence | <!--v:dotnet-->8.0.31<!--/v--> (latest 8.0.x, resolved at build time) | Microsoft |
 
 ### Tracked configuration
 
@@ -234,9 +238,9 @@ These are files written for this project. Edit them to change the defaults.
 
 Some community files have no official download, so they are included in `extras\` and added to your installer. Delete a file, or `exclude` its id in `config.json`, to leave it out. See [extras/README.md](extras/README.md) for the exact paths and tested SHA-256 values.
 
-- **Punkbuster42** (community-built installer for PunkBuster)
+- **Punkbuster42 <!--v:punkbuster-->2.0.0.32<!--/v-->** (community-built installer for PunkBuster)
 - **Battlefield 1942 Compatibility Profile** ([PCGamingWiki](https://community.pcgamingwiki.com/files/file/1004-battlefield-1942-compatibility-profile/))
-- **Higher resolution UI 0.1**
+- **Higher resolution UI <!--v:hiresui-->0.1<!--/v-->**
 - **Font RFAs:** original, 1x, 2x, 3x, 3.5x and 4x
 
 ---
@@ -377,7 +381,9 @@ The installer you build is a separate file: an unsigned `Setup.exe` can also tri
 ## Updating components
 
 > [!WARNING]
-> **DXVK is locked to 3.2**, the release tested with Battlefield 1942 (3.0 to 3.1.1 crash the game on AMD graphics cards), and `dxvk2` to 2.7.1, for graphics cards that can't run 3.x. `build.ps1` stops if `components.json` points to any other DXVK version.
+> **`dxvk2` is locked to 2.7.1**, the DXVK for graphics cards that can't run 3.x; `build.ps1` stops if `components.json` points it to any other version. `dxvk` itself is the latest release (see [Components](#components)): when the build warns that it is a newer minor or major release than VulkanCheck's checks follow, compare and test before you ship that build.
+
+**Versions in the documents.** Every version a component has is filled in by the build, never written by hand: in this README, `docs/TECHNICAL.md` and `THIRD-PARTY-NOTICES.md` it is marked `<!--v:NAME-->VERSION<!--/v-->` (invisible on GitHub), and every build brings those up to date and warns so the change gets committed; in the guides in `docs\manual` it is a `<span data-fill="NAME">`, filled in the PDF the build prints (a `<tr data-needs="NAME">` row is left out when the build left that component out). The names are listed in `Get-Versions` in `build.ps1`.
 
 1. Edit the component's `version`, `url`, `fileName` and `sha256` in `components.json`.
 2. Run `.\build.ps1 -Quick` to check it, then do a full build and test an install and uninstall.
@@ -489,7 +495,7 @@ BF1942-Installer/
 │   ├── BF1942-Installer.iss  # Inno Setup script
 │   └── BF1942Options/        # Battlefield 1942 Options (git submodule: BF1942-Installer-Options)
 ├── components/               # Config files (+ LGPL audio libraries) copied into the install
-├── stored/                   # The newest BF42++ dsound.dll, dgVoodoo2 D3D8.dll and VulkanCheck.exe a build got, used when GitHub can't give the latest
+├── stored/                   # The newest BF42++ dsound.dll, DXVK d3d8.dll/d3d9.dll, dgVoodoo2 D3D8.dll and VulkanCheck.exe a build got, used when GitHub can't give the latest
 ├── extras/                   # Optional files with no official download
 ├── branding/                 # Your optional artwork (git-ignored)
 └── docs/
