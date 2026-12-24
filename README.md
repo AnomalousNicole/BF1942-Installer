@@ -398,11 +398,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding new components.
 
 `installer\BF1942Options` is a WinUI 3 app that lets players change their mind after install. Its source is in [BF1942-Installer-Options](https://github.com/AnomalousNicole/BF1942-Installer-Options), which this repository includes as a git submodule. It has one page with every option on it, in a Battlefield 1942 theme (brass and khaki on near-black, with your `branding\` art down the left side when you supply it), and uses the game's `bf1942.ico`, like Setup.
 
-![Battlefield 1942 Options after a default install, Fixes and extras tab: the graphics fix, game fixes, player name, CD key, extras and display options](docs/images/options.png)
+![Battlefield 1942 Options after a default install, Fixes and extras tab: the graphics fix, game fixes, player name, CD key, extras, display options and DirectPlay](docs/images/options.png)
 
 ![The BF42++ settings tab: HUD, chat and console, 3D map markers, controls, performance, and graphics and files, with the explanation of Smoother gameplay showing](docs/images/options-bf42pp.png)
 
-![The Programs tab: the DirectX runtime, DirectPlay, Battlefield Rich Presence, the Visual C++ Redistributable, DataField42 and PunkBuster, each with what is installed now and its buttons](docs/images/options-programs-installed.png)
+![The Programs tab: the DirectX runtime, Battlefield Rich Presence, the Visual C++ Redistributable, DataField42 and PunkBuster, each with what is installed now and its buttons](docs/images/options-programs-installed.png)
 
 | Can be switched | How |
 |---|---|
@@ -438,13 +438,13 @@ Extras your build left out show as *Not included in this installer*. DirectX, Vi
 - `Library\`: every fix and extra the installer would keep in `{app}\Options` (the same folder names), `VulkanCheck.exe` and `versions.json`, and in `Programs` the installers of DataField42, Battlefield Rich Presence and Punkbuster42 (the ones the build includes) with `programs.json`. With a game folder (`gameDir` or `-GameDir`) it also has that game's `menu.rfa` and `Battle_of_Britain.rfa` in `Originals`, unless they are the modified ones. Build releases with a clean game folder, so every folder can switch those extras off.
 - `Licenses\`: DSOAL's and OpenAL Soft's licences, `LICENSE` and `THIRD-PARTY-NOTICES.md`.
 
-![A standalone copy opened on a game folder without a library: the switches are off and the message at the bottom offers Set up](docs/images/options-setup.png)
+![A standalone copy opened on a game folder without a library: everything but DirectPlay is greyed out and the message at the bottom offers Set up](docs/images/options-setup.png)
 
 Players extract it anywhere and run `BF1942 Options.exe`. It opens the game folder from the game's registry entry (or the folder it was extracted in), or they pick it with **Browse...**. A folder that has no `Options` library gets a **Set up** button: it copies `Library` to `Options` in the game folder and keeps the folder's own `menu.rfa` and `Battle_of_Britain.rfa` in `Options\Originals`. Nothing in the game changes until **Apply**, and from then on the folder works like one Setup installed. Any file of the folder's own that **Apply** replaces or removes (a `d3d8.dll` or `dsound.dll` from another fix or mod, its `Font.rfa`, ...) is kept in `Options\Backup` first. The troubleshooting guide is written for the installer, so the zip goes without it.
 
 Its **Programs** tab installs everything else Setup's components page has (except DirectPlay, which is on the **Fixes and extras** tab), downloading Microsoft's runtimes from Microsoft as the copy Setup installs does, the way Setup and its uninstaller do: the DirectX runtime and the Visual C++ Redistributable (install or repair only: other games use them too, and DirectX June 2010 has no uninstaller), DataField42 (in this game folder; Remove also puts back `BF1942.exe` as it was before DataField42 patched it), Battlefield Rich Presence (with the .NET 8 Desktop Runtime, which stays when it is removed) and PunkBuster (Punkbuster42's own installer; Remove takes out `pb` and BF1942's entry in Apps, and the PunkBuster Services when no other game uses them).
 
-![The Programs tab of a standalone copy: the DirectX runtime, DirectPlay, Battlefield Rich Presence, the Visual C++ Redistributable, DataField42 and PunkBuster, each with what is installed now and its buttons](docs/images/options-programs.png)
+![The Programs tab of a standalone copy: the DirectX runtime, Battlefield Rich Presence, the Visual C++ Redistributable, DataField42 and PunkBuster, each with what is installed now and its buttons](docs/images/options-programs.png)
 
 ## Troubleshooting guide
 
