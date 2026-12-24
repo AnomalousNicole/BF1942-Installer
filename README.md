@@ -209,7 +209,7 @@ Five components are deliberately **not** pinned, so that every build ships their
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
 | Visual C++ Redistributable (x86) | <!--v:vcredist-->14.44.35211.0<!--/v--> (latest, resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
 | [VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) | <!--v:vulkancheck-->1.4<!--/v--> (latest release, resolved at build time) | AnomalousNicole | GitHub release, downloaded for every build; stored copy in `stored/vulkancheck` as fallback |
-| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.9.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
+| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.10.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
 
 ### Optional (leave out with `exclude`)
 

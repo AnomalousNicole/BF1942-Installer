@@ -22,7 +22,7 @@ This repository contains **no unmodified game files** The third-party binaries i
 
 ## Inside Battlefield 1942 Options
 
-[BF1942-Installer-Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) <!--v:options-->1.9.0<!--/v--> (MIT, a git submodule at `installer\BF1942Options`) is published self-contained, so the installer also ships:
+[BF1942-Installer-Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) <!--v:options-->1.10.0<!--/v--> (MIT, a git submodule at `installer\BF1942Options`) is published self-contained, so the installer also ships:
 
 | Component | Author | License | Source |
 |---|---|---|---|
