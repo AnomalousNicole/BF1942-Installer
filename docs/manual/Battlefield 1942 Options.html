@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- Source of "Battlefield 1942 Options.pdf", which setup puts in the game's manual folder, next to the troubleshooting
+     guide. build.ps1 prints this page to build\manual\ with Microsoft Edge on every build - edit this file, not the PDF.
+     Each <span data-fill="name"> gets the version of that component in the build (Get-Versions in build.ps1). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Battlefield 1942 Options</title>
+<style>
+  @page { size: Letter; margin: 0.7in 0.75in; }
+  body { font: 10.5pt/1.45 "Segoe UI", Arial, sans-serif; color: #1d1d1d; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2pt; color: #3d4a1f; }
+  .sub { color: #555; margin: 0 0 14pt; }
+  h2 { font-size: 13.5pt; color: #3d4a1f; border-bottom: 1.5pt solid #b9a46a; padding-bottom: 2pt; margin: 18pt 0 6pt; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt; break-after: avoid; }
+  p, ul, ol { margin: 0 0 6pt; }
+  ul, ol { padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  code, .path { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: #f1eee4; padding: 0 2pt; border-radius: 2pt; }
+  .box { border-left: 3pt solid #b9a46a; background: #faf8f1; padding: 5pt 9pt; margin: 6pt 0 8pt; }
+  table, .box, li { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 0 0 8pt; font-size: 9.5pt; }
+  th, td { border: 0.75pt solid #d8d0b8; padding: 3pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #f1eee4; width: 28%; }
+</style>
+</head>
+<body>
+
+<h1>Battlefield 1942 Options</h1>
+<p class="sub">What the app does. For the Battlefield 1942 &amp; Expansions installer</p>
+
+<p><b>Battlefield 1942 Options</b> (version <span data-fill="options">1.12.0</span>) changes the game after it is installed, without the setup file: it turns the fixes and extras on or off, switches the graphics fix, sets your player name and resolution, puts back the master server patch, and installs or removes the separate programs. This guide goes through every part of it. For help with a specific problem, see <b>Battlefield 1942 Troubleshooting</b>, in the same folder as this guide.</p>
+<p>Your installer may have been built without some of the fixes, extras or programs below. Their options then say <b>Not included in this installer</b>.</p>
+
+<h2>Contents</h2>
+<ol>
+  <li>Opening the app</li>
+  <li>How changes are made</li>
+  <li>The left side</li>
+  <li>The Fixes tab</li>
+  <li>The Programs/Extras tab</li>
+  <li>The BF42++ Settings tab</li>
+  <li>Good to know</li>
+</ol>
+
+<section>
+<h2>1. Opening the app</h2>
+<ul>
+  <li><b>Start menu:</b> <b>Battlefield 1942 Options</b>.</li>
+  <li><b>Desktop:</b> <b>Battlefield 1942 Options - turn fixes and extras on or off</b>, unless you unticked that shortcut during setup.</li>
+  <li><b>Game folder:</b> <span class="path">Options\App\BF1942 Options.exe</span>.</li>
+</ul>
+<p>Windows asks for permission when it opens (it changes files in the game folder and some Windows settings, so it runs as administrator). The window opens big enough to show every card at once; on a smaller screen the cards scroll, and the title, <b>Apply</b> and <b>Close</b> stay in view.</p>
+</section>
+
+<section>
+<h2>2. How changes are made</h2>
+<ul>
+  <li><b>Switches, the graphics fix, the font size and the BF42++ settings</b> change nothing until you click <b>Apply</b>, at the bottom right. Apply stays greyed out until something is different from what is in the game folder.</li>
+  <li><b>Buttons on a card</b> (<b>Use this name</b>, <b>Generate</b>, <b>Use my screen's resolution</b>, <b>Reinstall</b>, <b>Turn on</b>, <b>Install</b>, <b>Repair</b>, <b>Update</b> and <b>Remove</b>) act at once.</li>
+  <li><b>Close the game first.</b> The app tells you if the game is still running.</li>
+  <li>A game file the app replaces is kept in <span class="path">Options\Backup</span> in the game folder first.</li>
+  <li>A message at the bottom says what happened, or what went wrong and what to do about it.</li>
+  <li>A greyed-out option can't be used right now, for example while the app reads the game folder, or because its files are missing (the card says why). Every card is always shown.</li>
+</ul>
+</section>
+
+<section>
+<h2>3. The left side</h2>
+<table>
+  <tr><th>Play</th><td>Starts the game, through Borderless1942 when that is on, and skips the intro videos when <b>Skip the intro videos</b> is on.</td></tr>
+  <tr><th>Join</th><td>Only when your installer has a server shortcut: starts the game and connects straight to that server, like the server shortcut on your desktop.</td></tr>
+  <tr><th>Join our Discord</th><td>Only when your installer has a Discord invite: opens it in your browser.</td></tr>
+  <tr><th>Open game folder</th><td>Opens the game folder in File Explorer.</td></tr>
+  <tr><th>Troubleshooting guide</th><td>Opens <b>Battlefield 1942 Troubleshooting</b>.</td></tr>
+  <tr><th>Game folder and Browse...</th><td>The game folder the app is changing. <b>Browse...</b> picks another Battlefield 1942 folder (the one with <span class="path">BF1942.exe</span> in it) that this installer set up; the app remembers it for next time.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>4. The Fixes tab</h2>
+<h3>Graphics fix</h3>
+<p>Battlefield 1942 needs a graphics fix to run well on today's PCs. Pick one and click <b>Apply</b>:</p>
+<table>
+  <tr><th>DXVK (<span data-fill="dxvk">3.2</span>)</th><td>The latest DXVK, by doitsujin. Best for NVIDIA GTX 750/900, AMD RX 5000 and Intel Iris Xe or newer, with up-to-date drivers.</td></tr>
+  <tr><th>DXVK <span data-fill="dxvk2">2.7.1</span></th><td>Older DXVK, for AMD Radeon RX 400/500 and RX Vega.</td></tr>
+  <tr><th>dgVoodoo2 (<span data-fill="dgvoodoo2">2.87.6</span>)</th><td>By Dege. For older graphics cards, or if DXVK fails.</td></tr>
+  <tr><th>None</th><td>Removes the graphics fix: the game uses its own Direct3D 8, which often runs badly on today's PCs.</td></tr>
+</table>
+<p><b>Check my graphics card</b> runs the same check as setup and picks the right one for you; click <b>Apply</b> afterwards. Your settings in <span class="path">dxvk.conf</span> and <span class="path">dgVoodoo.conf</span> are kept when you switch.</p>
+
+<h3>Game fixes</h3>
+<ul>
+  <li><b>BF42++</b> (<span data-fill="bf42pp">2.1</span>, by uuuzbf, Casqade and sila-skandia): bug fixes and improvements for the game. Its own settings are on the <b>BF42++ Settings</b> tab.</li>
+  <li><b>3D positional audio</b> (DSOAL and OpenAL Soft, by kcat): surround sound for headphones and speakers.</li>
+</ul>
+
+<h3>Master server patch</h3>
+<p>Henk's patch for master.bf1942.org, which fills the game's online server list. The card checks each of its files in the game folder and says <b>Installed</b>, or which files are <b>Missing</b>. <b>Reinstall</b> puts them back at once, and is only available while a file is missing or changed (an antivirus can remove <span class="path">BF1942.exe</span>; add an exclusion for the game folder first). While DataField42 is installed and has patched <span class="path">BF1942.exe</span>, Reinstall stays off: remove DataField42 on the Programs/Extras tab first.</p>
+
+<h3>Display</h3>
+<ul>
+  <li><b>Font size:</b> the size of the text in the game's menus and HUD, from <b>Original</b> (800x600 and 1024x768) through <b>1x</b> (1280x720), <b>2x</b> (1920x1080, the default), <b>3x</b> (2560x1440) and <b>3.5x</b> (ultrawide) to <b>4x</b> (4K).</li>
+  <li><b>Higher resolution UI:</b> sharper menus and HUD.</li>
+  <li><b>Borderless1942</b> (by Turnerj, LANCommander and Nicole; 64-bit Windows only): plays in a borderless window, so Alt-Tab doesn't minimize the game. It adds a <b>Battlefield 1942 (Borderless)</b> desktop shortcut.</li>
+  <li><b>Skip the intro videos:</b> for the Battlefield 1942 desktop shortcuts and the <b>Play</b> button. A server shortcut always skips them.</li>
+  <li><b>Use my screen's resolution:</b> sets the game to your main screen's resolution and refresh rate, at once. Use it after you change screens.</li>
+</ul>
+
+<h3>DirectPlay</h3>
+<p>The Windows feature the game needs to start. The card says whether it is on. <b>Turn on</b> switches it on at once and is only available while it is off; Windows may ask you to restart. It can't be turned off here, as other games use it too.</p>
+</section>
+
+<section>
+<h2>5. The Programs/Extras tab</h2>
+<h3>Player name</h3>
+<p>Type a name and click <b>Use this name</b>. Like the player name page in setup, it copies the profile the game starts with (your controls and settings) to a new profile with that name, and makes that the one the game starts with. The card shows the profile the game uses now.</p>
+
+<h3>CD key</h3>
+<p>Battlefield 1942 needs a CD key to play online. The card says whether a valid one is registered. <b>Generate</b> makes a random key, at once, if your installer offers it, and only works when no valid key is registered, or when the key is a public one shared online: servers often ban those, and BF42++ swaps one for a different key every launch. Uninstalling the game keeps the key.</p>
+
+<h3>Extras</h3>
+<ul>
+  <li><b>Battle of Britain - disable siren</b> (by Nicole @ MoonGamers): removes the air raid siren from the Battle of Britain map.</li>
+  <li><b>Compatibility Profile</b> (by PCGamingWiki): Windows compatibility fixes. Only turn it on if the game crashes without it.</li>
+</ul>
+<p>Like the switches on the Fixes tab, the extras change when you click <b>Apply</b>.</p>
+
+<h3>Programs</h3>
+<p>A card for each program the installer can add, with what is installed now. <b>Install</b> (or <b>Repair</b>, <b>Update</b>) and <b>Remove</b> act at once.</p>
+<table>
+  <tr><th>DirectX End-User Runtime</th><td>The June 2010 DirectX files the game and its fixes use. Installed only when missing. Other games use it too, so there is no Remove.</td></tr>
+  <tr><th>Visual C++ Redistributable (x86)</th><td>The runtime BF42++ and the other fixes need. Other programs use it too, so there is no Remove.</td></tr>
+  <tr><th>DataField42</th><td>By Ahrkylien (64-bit Windows only). Downloads the maps and mods a server needs when you join it.</td></tr>
+  <tr><th>Battlefield Rich Presence</th><td>By Gametools Network (64-bit Windows only). Shows the server and map you are playing on in Discord. When the .NET 8 Desktop Runtime it needs is missing, Install downloads it from Microsoft first.</td></tr>
+  <tr><th>PunkBuster</th><td>The anti-cheat some servers require, installed by the BF1942 community's Punkbuster42. Its own installer opens: follow it, then click <b>Install/Repair</b> in the PunkBuster Services window and close it.</td></tr>
+</table>
+<p>DirectX, Visual C++ and .NET 8 are downloaded from Microsoft when they are installed, so those need an internet connection. DataField42, Battlefield Rich Presence and PunkBuster come with the installer. You can install DataField42, Battlefield Rich Presence and PunkBuster here even if you didn't pick them during setup.</p>
+</section>
+
+<section>
+<h2>6. The BF42++ Settings tab</h2>
+<p>BF42++'s own settings from <span class="path">bf42++.ini</span> in the game folder, in cards: <b>HUD</b>, <b>chat and console</b>, <b>3D map markers</b>, <b>controls</b>, <b>performance</b>, and <b>graphics and files</b> (screenshot format, round replays and more). Each one is a switch, a list or a box to type in. Point at a setting's name to see what it does and BF42++'s default.</p>
+<ul>
+  <li><b>Buddy colours:</b> <b>+</b> adds a colour (or any colour with <b>Other colour...</b>), and clicking a colour moves it or takes it out. BF42++ hands them out in that order.</li>
+  <li>Click <b>Apply</b> to save. Only the settings you changed are written; the rest of the file, its comments and your ignore list stay as they are. A value BF42++ wouldn't accept keeps Apply off until you fix it.</li>
+  <li>These settings only work while <b>BF42++</b> is on, on the Fixes tab. The tab says so when it is off.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Good to know</h2>
+<ul>
+  <li>The app reads the game folder every time it opens, so it shows the right state even after you changed files yourself or ran the installer again.</li>
+  <li>If an antivirus removed a fix's files, its option says the files are missing. Add an exclusion for the game folder and run the installer again to put them back.</li>
+  <li>Running the installer again over your game also works: it starts with the choices that are in the game folder now, and puts back every fix.</li>
+  <li>Questions? Ask whoever gave you the installer, or the community you play with.</li>
+</ul>
+<p>See you on the battlefield!</p>
+</section>
+
+</body>
+</html>

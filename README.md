@@ -69,8 +69,9 @@ For the people who run your `Setup.exe`:
 - A WinUI app on the Start menu and, unless the player unticks it, the desktop as "Battlefield 1942 Options - turn fixes and extras on or off", that turns the fixes and extras on or off after install, without the setup file, and reinstalls the master server patch if it goes missing. See [Battlefield 1942 Options](#battlefield-1942-options).
 - Setup's Finish page says what the app does and where to find it: the Start menu (search for "Battlefield 1942 Options"), the desktop shortcut if it was kept ticked, and `Options\App\BF1942 Options.exe` in the game folder.
 
-**Troubleshooting guide**
+**Troubleshooting guide and app guide**
 - `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder, next to the game manual.
+- `manual\Battlefield 1942 Options.pdf` beside it: what Battlefield 1942 Options does, tab by tab.
 
 **Shortcuts**
 - A desktop shortcut, with an option to skip the intro.
@@ -104,7 +105,7 @@ Eight pages, from Welcome to Finish. **[docs/WIZARD.md](docs/WIZARD.md) walks th
 | Windows 10 or 11 | PowerShell 5.1 (built in) or PowerShell 7 |
 | [Git](https://git-scm.com/) | To clone the repository with its BF1942 Options submodule (a ZIP download from GitHub leaves `installer\BF1942Options` empty) |
 | [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) | Builds BF1942 Options. Install it with `winget install --id Microsoft.DotNet.SDK.11 --exact` |
-| Microsoft Edge (built into Windows 10 and 11) | Prints the troubleshooting guide to PDF |
+| Microsoft Edge (built into Windows 10 and 11) | Prints the troubleshooting guide and the BF1942 Options guide to PDF |
 | [Inno Setup 7](https://jrsoftware.org/isinfo.php) | Installed and kept on the latest 7.x release by `build.ps1` (needs [winget](https://learn.microsoft.com/windows/package-manager/winget/), built into Windows 10 and 11) |
 | Battlefield 1942 game folder | With `Mods\xpack1` (The Road to Rome) and `Mods\xpack2` (Secret Weapons of WWII) |
 | ~6 GB free disk space | Downloads, staging and output |
@@ -457,7 +458,7 @@ Its **Programs/Extras** tab installs everything else Setup's components page has
 
 ## Troubleshooting guide
 
-Setup installs `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder. Its source is `docs\manual\Battlefield 1942 Troubleshooting.html`: `build.ps1` prints every page in `docs\manual` to a PDF in `build\manual` with Microsoft Edge (headless, with a profile of its own), so edit the HTML and rebuild.
+Setup installs `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder, and beside it `manual\Battlefield 1942 Options.pdf`, a guide to everything Battlefield 1942 Options does. Their sources are `docs\manual\Battlefield 1942 Troubleshooting.html` and `docs\manual\Battlefield 1942 Options.html`: `build.ps1` prints every page in `docs\manual` to a PDF in `build\manual` with Microsoft Edge (headless, with a profile of its own), so edit the HTML and rebuild.
 
 ## Troubleshooting
 
@@ -511,7 +512,7 @@ BF1942-Installer/
     ├── TECHNICAL.md          # How it works, in detail
     ├── WIZARD.md             # The wizard, page by page, with screenshots
     ├── images/               # The wizard screenshots and BF1942 Options (all three tabs, and a standalone copy's Set up)
-    └── manual/               # The troubleshooting guide (HTML), printed to PDF for the game's manual folder
+    └── manual/               # The troubleshooting guide and the BF1942 Options guide (HTML), printed to PDF for the game's manual folder
 ```
 
 ---

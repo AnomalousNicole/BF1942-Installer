@@ -18,7 +18,7 @@
     5. Downloads VulkanCheck.exe, the graphics card check, from the latest release on
        github.com/AnomalousNicole/VulkanCheck (stored in stored\vulkancheck like BF42++), and writes build\generated.iss.
        Brings the component versions in README.md, docs\TECHNICAL.md and THIRD-PARTY-NOTICES.md up to date.
-    6. Prints the guides in docs\manual (the troubleshooting guide) to PDF in build\manual with Microsoft Edge,
+    6. Prints the guides in docs\manual (the troubleshooting guide and the BF1942 Options guide) to PDF in build\manual with Microsoft Edge,
        with the versions of this build filled in,
        and publishes BF1942 Options (installer\BF1942Options, a git submodule), the app that turns the fixes on and off after
        install, to build\options with the .NET 11 SDK.
@@ -1231,9 +1231,9 @@ if ($DownloadOnly) {
 # Every .html in docs\manual is printed to a PDF of the same name in build\manual, which Setup installs in the
 # game's manual folder. Microsoft Edge comes with every Windows 10 and 11 PC; it runs headless with a profile
 # of its own, so the build works while Edge is open and never touches the user's profile.
-# The guide is written for the installer, so a standalone BF1942 Options goes without it
+# The guides are written for the installer, so a standalone BF1942 Options goes without them
 if (-not $Standalone) {
-Write-Step 'Troubleshooting guide (docs\manual, printed to PDF with Microsoft Edge)'
+Write-Step 'Guides for the manual folder (docs\manual, printed to PDF with Microsoft Edge)'
 $edge = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, (Join-Path $env:LOCALAPPDATA 'Programs')) | Where-Object { $_ } |
     ForEach-Object { Join-Path $_ 'Microsoft\Edge\Application\msedge.exe' } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if (-not $edge) { Stop-Build 'Microsoft Edge was not found - it is needed to print the guides in docs\manual to PDF.' }

@@ -31,8 +31,8 @@
 <h1>Battlefield 1942 Troubleshooting</h1>
 <p class="sub">For the Battlefield 1942 &amp; Expansions installer</p>
 
-<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). It switches the graphics fix between DXVK, the older DXVK <span data-fill="dxvk2">2.7.1</span> and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI, Borderless1942, the Battle of Britain siren and the Compatibility Profile on or off, changes the font size, sets the game to your screen's resolution, can generate a CD key and reinstalls the master server patch. Close the game, make your changes and click <b>Apply</b>. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
-<p>For DataField42, Battlefield Rich Presence and PunkBuster (if your installer includes them), run the installer again and choose <b>Custom</b>. It installs over your existing game in the same folder, so you don't need to uninstall first. Running the installer again also puts back every fix, with the choices you make in it.</p>
+<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). Its <b>Fixes</b> tab switches the graphics fix between DXVK, the older DXVK <span data-fill="dxvk2">2.7.1</span> and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI and Borderless1942 on or off, changes the font size, sets the game to your screen's resolution, reinstalls the master server patch and turns on DirectPlay. Its <b>Programs/Extras</b> tab sets your player name, can generate a CD key, turns the Battle of Britain siren and the Compatibility Profile on or off, and installs or removes DataField42, Battlefield Rich Presence and PunkBuster. Its <b>BF42++ Settings</b> tab has BF42++'s own settings. Close the game, make your changes and click <b>Apply</b> (buttons such as <b>Reinstall</b> or <b>Install</b> act at once). <b>Battlefield 1942 Options.pdf</b>, in the same folder as this guide, describes everything it does. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
+<p>DataField42, Battlefield Rich Presence and PunkBuster (if your installer includes them) are installed and removed on the <b>Programs/Extras</b> tab of Battlefield 1942 Options. You can also run the installer again and choose <b>Custom</b>. It installs over your existing game in the same folder, so you don't need to uninstall first. Running the installer again also puts back every fix, with the choices you make in it.</p>
 <p>The game folder is the one you picked during setup. Battlefield 1942 Options shows it under <b>Game folder</b>, and <b>Open game folder</b> opens it. This guide is in its <span class="path">manual</span> folder, next to the game manual.</p>
 
 <h2>Contents</h2>
@@ -64,7 +64,7 @@
 <h3>Fix</h3>
 <ol>
   <li><b>Update your graphics driver</b> from AMD, NVIDIA or Intel, restart the PC and try again. The newer DXVK needs a recent driver.</li>
-  <li>Still black? Open <b>Battlefield 1942 Options</b> and click <b>Check my graphics card</b>. It runs the same check as setup and picks the right graphics fix for you. Click <b>Apply</b>.</li>
+  <li>Still black? Open <b>Battlefield 1942 Options</b> and, on the <b>Fixes</b> tab, click <b>Check my graphics card</b>. It runs the same check as setup and picks the right graphics fix for you. Click <b>Apply</b>.</li>
   <li>Still black? Pick <b>DXVK 2.7.1</b> under <b>Graphics fix</b> and click <b>Apply</b>, and if that is black too, pick <b>dgVoodoo2</b>.</li>
 </ol>
 <p>To go back to DXVK later, pick <b>DXVK</b> in the same place. On an AMD Radeon RX 5000 or RX 6000 card, DXVK 2.7.1 may also run more smoothly than the newer DXVK.</p>
@@ -73,7 +73,8 @@
 <section>
 <h2>2. The game crashes or closes by itself</h2>
 <ol>
-  <li><b>Install the Compatibility Profile.</b> Open <b>Battlefield 1942 Options</b>, turn on <b>Compatibility Profile</b> and click <b>Apply</b>. It applies the Windows compatibility fixes recommended by PCGamingWiki. Only use it if the game crashes without it.</li>
+  <li><b>The game doesn't start at all:</b> open <b>Battlefield 1942 Options</b> and look at the <b>DirectPlay</b> card on the <b>Fixes</b> tab. The game needs this Windows feature to start. If it is off, click <b>Turn on</b>; Windows may ask you to restart.</li>
+  <li><b>Install the Compatibility Profile.</b> Open <b>Battlefield 1942 Options</b>, turn on <b>Compatibility Profile</b> on the <b>Programs/Extras</b> tab and click <b>Apply</b>. It applies the Windows compatibility fixes recommended by PCGamingWiki. Only use it if the game crashes without it.</li>
   <li><b>Turn off overlays</b> for the game, such as the Discord, Steam, NVIDIA or AMD overlays, and on-screen display tools like MSI Afterburner or RivaTuner. Old games often crash when one of them hooks in.</li>
   <li><b>Check your antivirus.</b> If it has quarantined files from the game folder, restore them, add an exclusion for the game folder, and run the installer again to put back anything that was removed.</li>
   <li><b>Don't set compatibility mode yourself.</b> If you ticked <b>Run this program in compatibility mode</b> in the properties of <span class="path">BF1942.exe</span> or a shortcut, untick it. The installer already sets up what the game needs.</li>
@@ -121,9 +122,10 @@
   <li><b>Server shortcut:</b> if your installer added a shortcut for a server to the desktop, it skips the intro and connects straight to that server.</li>
   <li><b>Windows Firewall:</b> the first time you play online, Windows asks whether to allow Battlefield 1942 on networks. Click <b>Allow</b>. If you clicked <b>Cancel</b>, go to <b>Windows Security</b> &gt; <b>Firewall &amp; network protection</b> &gt; <b>Allow an app through firewall</b>, and tick Battlefield 1942 (<span class="path">BF1942.exe</span>) for <b>Private</b> and <b>Public</b>.</li>
   <li><b>The online server list is empty:</b> the master server patch (by Henk, for master.bf1942.org) fills it. Open <b>Battlefield 1942 Options</b>: if the <b>Master server patch</b> card says <b>Missing</b>, click <b>Reinstall</b>. An antivirus may have removed <span class="path">BF1942.exe</span>, so add an exclusion for the game folder first, or it can remove it again.</li>
-  <li><b>Kicked with a PunkBuster message:</b> that server needs PunkBuster. Run the installer again, choose <b>Custom</b> and tick <b>Punkbuster42</b>. When its window opens, click <b>Install/Repair</b>, then close the window to let setup finish.</li>
-  <li><b>The game says your CD key is missing or invalid:</b> open <b>Battlefield 1942 Options</b> and click <b>Generate a CD key</b>, if your installer offers it. The button only works when no valid key is registered, or when the key is a public one shared online: servers often ban those, and BF42++ swaps one for a different key every launch.</li>
-  <li><b>Missing map or mod when joining:</b> the <b>DataField42</b> extra (choose <b>Custom</b>; 64-bit Windows only) downloads missing maps and mods automatically when you join a server.</li>
+  <li><b>Kicked with a PunkBuster message:</b> that server needs PunkBuster. Open <b>Battlefield 1942 Options</b> and click <b>Install</b> on the <b>PunkBuster</b> card on the <b>Programs/Extras</b> tab (if your installer includes it). Follow the installer that opens, then click <b>Install/Repair</b> in the PunkBuster Services window and close it. Or run the installer again, choose <b>Custom</b> and tick <b>Punkbuster42</b>: when its window opens, click <b>Install/Repair</b>, then close the window to let setup finish.</li>
+  <li><b>The game says your CD key is missing or invalid:</b> open <b>Battlefield 1942 Options</b> and click <b>Generate</b> on the <b>CD key</b> card on the <b>Programs/Extras</b> tab, if your installer offers it. The button only works when no valid key is registered, or when the key is a public one shared online: servers often ban those, and BF42++ swaps one for a different key every launch.</li>
+  <li><b>Missing map or mod when joining:</b> <b>DataField42</b> (64-bit Windows only) downloads missing maps and mods automatically when you join a server. Install it on the <b>Programs/Extras</b> tab of <b>Battlefield 1942 Options</b> (if your installer includes it), or run the installer again and choose <b>Custom</b>.</li>
+  <li><b>Other players see the wrong name:</b> type your name on the <b>Player name</b> card on the <b>Programs/Extras</b> tab of <b>Battlefield 1942 Options</b> and click <b>Use this name</b>.</li>
 </ul>
 </section>
 

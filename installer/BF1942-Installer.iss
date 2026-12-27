@@ -221,7 +221,7 @@ Source: "{#GameDir}\Mods\bf1942\Settings\*"; DestDir: "{app}\Mods\bf1942\Setting
 ; /COMPONENTS without a font: the default font, unless the game folder has a font already (see NoFontSelected)
 Source: "{#Extras}\Fonts\{#DefaultFontDir}\Font.rfa"; DestDir: "{app}\Mods\bf1942\Archives"; Check: NoFontSelected; Flags: onlyifdoesntexist
 
-; Troubleshooting guide (and any other page in docs\manual), next to the game manual. build.ps1 prints them to PDF in build\manual
+; Troubleshooting guide and BF1942 Options guide (every page in docs\manual), next to the game manual. build.ps1 prints them to PDF in build\manual
 Source: "{#ManualDir}\*.pdf"; DestDir: "{app}\manual"; Flags: ignoreversion
 
 ; BF1942 Options (a WinUI app, installer\BF1942Options) turns the fixes and extras on and off after install.
