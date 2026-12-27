@@ -29,7 +29,7 @@ BF42++'s `dsound.dll`, DXVK's `d3d8.dll` and `d3d9.dll` (`dxvk`; `dxvk2` stays l
 
 A component with `"checkLatest": "owner/repo"` (currently Borderless1942) stays pinned, but every build asks GitHub for that repository's latest release and prints a WARNING when it is newer than `version`. Update the component as above when you want it; if GitHub cannot be reached the build only notes that and carries on.
 
-Only use **official** download locations, such as the project's GitHub releases or Microsoft's download servers. Never commit third-party binaries unless their license allows it. The DSOAL/OpenAL Soft files in `components/hrtf` are LGPL. The files in `extras/` have no official download and are included on purpose. `components/bobsiren/Battle_of_Britain.rfa` is included with the permission of its author, Nicole @ MoonGamers.
+Only use **official** download locations, such as the project's GitHub releases or Microsoft's download servers. Never commit third-party binaries unless their license allows it. The DSOAL/OpenAL Soft files in `components/hrtf` are LGPL. The files in `extras/` have no official download and are included on purpose. `components/bobsiren/Battle_of_Britain.rfa` is included with the permission of its author, Nicole @ MoonGamers. `components/master_server_patch` is Henk's master server patch for master.bf1942.org ([ModDB](https://www.moddb.com/games/battlefield-1942/downloads/bf1942-masterbf1942org-patch)), included as the community distributes it. If its files ever change, update the SHA-256 of each in `MasterServerPatch.cs` of BF1942 Options too, and keep the folder `-text` in `.gitattributes`.
 
 ## Adding a new component
 

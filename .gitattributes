@@ -13,3 +13,6 @@
 *.bmp   binary
 *.jpg   binary
 *.rfa   binary
+
+# Compared by SHA-256 (BF1942 Options), so never with converted line endings
+**/master_server_patch/** -text

@@ -43,7 +43,7 @@
 #endif
 
 ; ---- Welcome page list of included community tools ----
-#define WelcomeTools "%n  • BF42++ " + Ver_bf42pp + " by uuuzbf, Casqade and sila-skandia%n  • DXVK " + Ver_dxvk + " and " + Ver_dxvk2 + " by Philip Rebohle (doitsujin)%n  • dgVoodoo2 " + Ver_dgvoodoo2 + " by Dege (dege-diosg)%n  • DSOAL + OpenAL Soft by Chris Robinson (kcat)"
+#define WelcomeTools "%n  • Master server patch by Henk (bf1942.org)%n  • BF42++ " + Ver_bf42pp + " by uuuzbf, Casqade and sila-skandia%n  • DXVK " + Ver_dxvk + " and " + Ver_dxvk2 + " by Philip Rebohle (doitsujin)%n  • dgVoodoo2 " + Ver_dgvoodoo2 + " by Dege (dege-diosg)%n  • DSOAL + OpenAL Soft by Chris Robinson (kcat)"
 #if Has_borderless1942
   #define WelcomeTools WelcomeTools + "%n  • Borderless1942 " + Ver_borderless1942 + " by Turnerj, LANCommander and Nicole"
 #endif
@@ -61,6 +61,9 @@
 #else
   #define CreatedLine ""
 #endif
+
+; ---- Finish page: what BF1942 Options is for and where to find it ----
+#define OptionsInfo "%n%nWant to change something later? Open Battlefield 1942 Options. It turns the fixes and extras on or off, changes the graphics fix, font size and player name, and reinstalls the master server patch if it goes missing.%n%nWhere to find it:%n  • Start menu: search for Battlefield 1942 Options%n  • Desktop: its shortcut, if you kept it ticked%n  • Game folder: Options\App\BF1942 Options.exe"
 
 ; Which graphics cards DXVK suits, where Setup has to ask because its check couldn't run
 #define DxvkHint "recommended for NVIDIA GeForce GTX 750/900 or newer, AMD Radeon RX 5000 or newer and Intel Iris Xe or Arc, with up-to-date drivers"
@@ -123,6 +126,10 @@ UninstallAppTitle={#InstallerTitle}
 UninstallAppFullTitle={#InstallerTitle}
 WelcomeLabel1=Welcome to the {#InstallerTitle}
 WelcomeLabel2=This wizard installs Battlefield 1942 with The Road to Rome and Secret Weapons of WWII, pre-configured to run on modern Windows.%n%nIncluded community tools/fixes:{#WelcomeTools}{#CreatedLine}
+; The last page says what BF1942 Options is for and where it is (the Start menu shortcut is always made)
+FinishedLabel=Battlefield 1942 is installed.{#OptionsInfo}
+FinishedLabelNoIcons=Battlefield 1942 is installed.{#OptionsInfo}
+FinishedRestartLabel=To finish installing Battlefield 1942, Setup must restart your computer.{#OptionsInfo}%n%nWould you like to restart now?
 
 [Types]
 Name: "recommended"; Description: "Recommended installation"
@@ -131,6 +138,7 @@ Name: "custom"; Description: "Custom installation"; Flags: iscustom
 [Components]
 Name: "game"; Description: "Battlefield 1942 + The Road to Rome + Secret Weapons of WWII"; Types: recommended custom; Flags: fixed
 Name: "required"; Description: "Required fixes (always installed)"; Types: recommended custom; Flags: fixed
+Name: "required\masterserver"; Description: "Master server patch (Henk, master.bf1942.org) - the online server list"; Types: recommended custom; Flags: fixed
 Name: "required\bf42pp"; Description: "BF42++ {#Ver_bf42pp} (uuuzbf, Casqade, sila-skandia)"; Types: recommended custom; Flags: fixed
 Name: "required\renderer"; Description: "DXVK {#Ver_dxvk} (auto-detected), DXVK {#Ver_dxvk2} for older graphics cards, or dgVoodoo2 {#Ver_dgvoodoo2} fallback"; Types: recommended custom; Flags: fixed
 Name: "required\hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: recommended custom; Flags: fixed
@@ -202,7 +210,10 @@ Source: "{#BuildDir}\VulkanCheck.exe"; Flags: dontcopy
 ; Base game (the Tools folder is not shipped - DirectX/DirectPlay are handled by the installer)
 #ifndef QUICK
 ; The game folder's own Font.rfa is never shipped - Font.rfa always comes from the Font component
-Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
+; The files of the master server patch always come from components\master_server_patch, never from the game folder
+; (the same list is in BF1942 Options' MasterServerPatch.cs).
+; SECDRV.SYS and DrvMgt.dll (the SafeDisc copy protection driver, which Windows blocks) are never shipped, in any folder.
+Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,SECDRV.SYS,DrvMgt.dll"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The player's settings (profile and player name, controls, video, sound, server settings) only go in when missing,
 ; so running Setup again keeps them. Setup sets the screen resolution and windowed mode in them afterwards.
 Source: "{#GameDir}\Mods\bf1942\Settings\*"; DestDir: "{app}\Mods\bf1942\Settings"; Components: game; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
@@ -224,6 +235,7 @@ Source: "{#BuildDir}\versions.json"; DestDir: "{app}\Options"; Flags: ignorevers
 ; The separate programs' installers, whatever was picked, so BF1942 Options can add and remove them later
 ; (DataField42 and Battlefield Rich Presence only run on 64-bit Windows). Setup runs them from there too
 Source: "{#BuildDir}\programs.json"; DestDir: "{app}\Options\Programs"; Flags: ignoreversion
+Source: "{#Deps}\master_server_patch\*"; DestDir: "{app}\Options\Master server patch"; Flags: ignoreversion recursesubdirs
 Source: "{#Deps}\bf42pp\*"; DestDir: "{app}\Options\BF42++"; Flags: ignoreversion
 Source: "{#Deps}\hrtf\*"; Excludes: "*.txt"; DestDir: "{app}\Options\DSOAL"; Flags: ignoreversion
 Source: "{#Deps}\dxvk\*"; DestDir: "{app}\Options\DXVK"; Flags: ignoreversion
@@ -266,6 +278,15 @@ Source: "{#Extras}\Fonts\3.5x\Font.rfa"; DestDir: "{app}\Options\Fonts\3.5x"; Fl
 Source: "{#Extras}\Fonts\4x\Font.rfa"; DestDir: "{app}\Options\Fonts\4x"; Flags: ignoreversion
 #endif
 
+; The master server patch: BF1942.exe and its files in Mods. An expansion the game folder doesn't have gets no Mod.dll
+#define MasterPatchExcludes ""
+#if !DirExists(GameDir + "\Mods\XPack1")
+  #define MasterPatchExcludes "\Mods\XPack1,"
+#endif
+#if !DirExists(GameDir + "\Mods\XPack2")
+  #define MasterPatchExcludes MasterPatchExcludes + "\Mods\XPack2"
+#endif
+Source: "{#Deps}\master_server_patch\*"; Excludes: "{#MasterPatchExcludes}"; DestDir: "{app}"; Components: required\masterserver; Flags: ignoreversion recursesubdirs
 ; Required fixes (next to BF1942.exe)
 Source: "{#Deps}\bf42pp\*"; Excludes: "bf42++.ini"; DestDir: "{app}"; Components: required\bf42pp; Flags: ignoreversion
 Source: "{#Deps}\hrtf\*"; Excludes: "*.txt,alsoft.ini"; DestDir: "{app}"; Components: required\hrtf; Flags: ignoreversion
@@ -1841,6 +1862,10 @@ begin
     L('  (c) DICE / Electronic Arts.') +
     L('') +
     H('REQUIRED FIXES (always installed)') +
+    L('  Master server patch - by Henk, for the community master server master.bf1942.org') +
+    L('    {#Url_master_server_patch}') +
+    L('    Makes the online server list work again, as GameSpy closed in 2014.') +
+    L('') +
     L('  BF42++ {#Ver_bf42pp} - developed by uuuzbf, Casqade and sila-skandia') +
     L('    {#Url_bf42pp}') +
     L('') +

@@ -1341,6 +1341,9 @@ if ($Standalone) {
     function Get-DepFiles([string]$Id, [string]$Exclude) {
         return @(Get-ChildItem -LiteralPath (Join-Path $DepsDir $Id) -File | Where-Object { -not $Exclude -or $_.Name -notlike $Exclude } | ForEach-Object { $_.FullName })
     }
+    # With its subfolders, the same as the game's
+    New-Item -ItemType Directory -Force -Path $library | Out-Null
+    Copy-Item -LiteralPath (Join-Path $DepsDir 'master_server_patch') -Destination (Join-Path $library 'Master server patch') -Recurse
     Add-ToLibrary 'BF42++'    (Get-DepFiles 'bf42pp')
     Add-ToLibrary 'DSOAL'     (Get-DepFiles 'hrtf' '*.txt')
     Add-ToLibrary 'DXVK'      (Get-DepFiles 'dxvk')
@@ -1420,6 +1423,11 @@ if (-not $Quick) {
 foreach ($f in Get-ChildItem -LiteralPath $sources -Recurse -File -Force -ErrorAction SilentlyContinue) { $sizes[$f.FullName] = $f.Length }
 # The game's own Font.rfa is excluded in the .iss (the font comes from the font option instead)
 $sizes.Remove((Join-Path $GameDir 'Mods\bf1942\Archives\Font.rfa'))
+# So are the files the master server patch replaces
+$patchDir = Join-Path $DepsDir 'master_server_patch'
+foreach ($f in Get-ChildItem -LiteralPath $patchDir -Recurse -File) { $sizes.Remove($GameDir.TrimEnd('\') + $f.FullName.Substring($patchDir.Length)) }
+# And SafeDisc's driver files, in any folder of the game
+foreach ($k in @($sizes.Keys | Where-Object { (Split-Path $_ -Leaf) -in 'SECDRV.SYS', 'DrvMgt.dll' })) { $sizes.Remove($k) }
 $totalBytes = [math]::Max([double]1, [double]($sizes.Values | Measure-Object -Sum).Sum)
 
 # The bar is redrawn in place on the line below the step header (Write-Progress would draw at the top of the window)

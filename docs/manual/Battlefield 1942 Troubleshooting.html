@@ -31,7 +31,7 @@
 <h1>Battlefield 1942 Troubleshooting</h1>
 <p class="sub">For the Battlefield 1942 &amp; Expansions installer</p>
 
-<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). It switches the graphics fix between DXVK, the older DXVK <span data-fill="dxvk2">2.7.1</span> and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI, Borderless1942, the Battle of Britain siren and the Compatibility Profile on or off, changes the font size, sets the game to your screen's resolution and can generate a CD key. Close the game, make your changes and click <b>Apply</b>. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
+<p>Many problems below are fixed in <b>Battlefield 1942 Options</b>, which the installer adds to the Start menu (and to your desktop, unless you unticked it). It switches the graphics fix between DXVK, the older DXVK <span data-fill="dxvk2">2.7.1</span> and dgVoodoo2, turns BF42++, 3D audio, Higher resolution UI, Borderless1942, the Battle of Britain siren and the Compatibility Profile on or off, changes the font size, sets the game to your screen's resolution, can generate a CD key and reinstalls the master server patch. Close the game, make your changes and click <b>Apply</b>. Anything your installer was built without shows <b>Not included in this installer</b>.</p>
 <p>For DataField42, Battlefield Rich Presence and PunkBuster (if your installer includes them), run the installer again and choose <b>Custom</b>. It installs over your existing game in the same folder, so you don't need to uninstall first. Running the installer again also puts back every fix, with the choices you make in it.</p>
 <p>The game folder is the one you picked during setup. Battlefield 1942 Options shows it under <b>Game folder</b>, and <b>Open game folder</b> opens it. This guide is in its <span class="path">manual</span> folder, next to the game manual.</p>
 
@@ -120,6 +120,7 @@
 <ul>
   <li><b>Server shortcut:</b> if your installer added a shortcut for a server to the desktop, it skips the intro and connects straight to that server.</li>
   <li><b>Windows Firewall:</b> the first time you play online, Windows asks whether to allow Battlefield 1942 on networks. Click <b>Allow</b>. If you clicked <b>Cancel</b>, go to <b>Windows Security</b> &gt; <b>Firewall &amp; network protection</b> &gt; <b>Allow an app through firewall</b>, and tick Battlefield 1942 (<span class="path">BF1942.exe</span>) for <b>Private</b> and <b>Public</b>.</li>
+  <li><b>The online server list is empty:</b> the master server patch (by Henk, for master.bf1942.org) fills it. Open <b>Battlefield 1942 Options</b>: if the <b>Master server patch</b> card says <b>Missing</b>, click <b>Reinstall</b>. An antivirus may have removed <span class="path">BF1942.exe</span>, so add an exclusion for the game folder first, or it can remove it again.</li>
   <li><b>Kicked with a PunkBuster message:</b> that server needs PunkBuster. Run the installer again, choose <b>Custom</b> and tick <b>Punkbuster42</b>. When its window opens, click <b>Install/Repair</b>, then close the window to let setup finish.</li>
   <li><b>The game says your CD key is missing or invalid:</b> open <b>Battlefield 1942 Options</b> and click <b>Generate a CD key</b>, if your installer offers it. The button only works when no valid key is registered, or when the key is a public one shared online: servers often ban those, and BF42++ swaps one for a different key every launch.</li>
   <li><b>Missing map or mod when joining:</b> the <b>DataField42</b> extra (choose <b>Custom</b>; 64-bit Windows only) downloads missing maps and mods automatically when you join a server.</li>
@@ -163,6 +164,7 @@
 <table>
   <tr><th>Component</th><th>Version</th><th>By</th></tr>
   <tr><td>Battlefield 1942, The Road to Rome, Secret Weapons of WWII</td><td>1.61</td><td>EA / DICE</td></tr>
+  <tr><td>Master server patch (master.bf1942.org)</td><td></td><td>Henk</td></tr>
   <tr data-needs="bf42pp"><td>BF42++</td><td><span data-fill="bf42pp">2.1</span></td><td>uuuzbf, Casqade and sila-skandia</td></tr>
   <tr data-needs="dxvk"><td>DXVK</td><td><span data-fill="dxvk">3.2</span></td><td>Philip Rebohle (doitsujin)</td></tr>
   <tr data-needs="dxvk2"><td>DXVK for older graphics cards</td><td><span data-fill="dxvk2">2.7.1</span></td><td>Philip Rebohle (doitsujin)</td></tr>

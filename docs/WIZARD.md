@@ -23,13 +23,13 @@ After install, players change their choices in [Battlefield 1942 Options](#after
 
 ![Welcome page](images/wizard/01-welcome.jpg)
 
-Names the game and expansions, then lists every bundled community tool as "name by author", with the version taken from `components.json` at compile time. Tools you exclude are not listed.
+Names the game and expansions, then lists every bundled community tool as "name by author", with the version taken from `components.json` at compile time. Tools you exclude are not listed. The first line is the master server patch by Henk (bf1942.org), which has no version.
 
 The image on the left comes from `branding\WizardImage100.bmp` (and the higher-DPI sizes). Without it, Inno Setup's default image is used - see [branding/README.md](../branding/README.md).
 
 ## 2. Readme & Credits
 
-The full credits, links to every project's home page, and notes on what the installer does. It is one scrolling page; here it is in four steps.
+The full credits, links to every project's home page, and notes on what the installer does. REQUIRED FIXES starts with the master server patch (by Henk, for master.bf1942.org), its ModDB page and what it does: the online server list works again, as GameSpy closed in 2014. It is one scrolling page; here it is in four steps.
 
 ![Readme and credits, top](images/wizard/02-readme-credits.jpg)
 
@@ -64,7 +64,7 @@ When the game is already installed in another folder, **Next** asks before insta
 
 ![Select Components](images/wizard/07-select-components.jpg)
 
-**Recommended installation** ticks the game, the required fixes and the default font. **Custom installation** (shown) opens up the optional components, which start unticked. The game and the required fixes are always installed and cannot be unticked; the renderer line shows both DXVK and the dgVoodoo2 fallback, because which one is installed is decided by the graphics card, not by the player.
+**Recommended installation** ticks the game, the required fixes and the default font. **Custom installation** (shown) opens up the optional components, which start unticked. The game and the required fixes are always installed and cannot be unticked; the first required fix is **Master server patch (Henk, master.bf1942.org) - the online server list**, which installs `BF1942.exe` and its files in `Mods` from `components\master_server_patch` in place of your game folder's copies; the renderer line shows both DXVK and the dgVoodoo2 fallback, because which one is installed is decided by the graphics card, not by the player.
 
 Scrolling down reaches the rest of the extras and the font, where exactly one size can be picked:
 
@@ -111,7 +111,18 @@ Extracts the game and the selected components, then runs the prerequisites that 
 
 ![Completing](images/wizard/15-finish.jpg)
 
-Offers to launch the game, which then runs as the player rather than as administrator. The uninstaller is registered with Windows, so the install can be removed from Settings > Apps > Installed apps.
+Says Battlefield 1942 is installed, then tells the player about Battlefield 1942 Options:
+
+> Want to change something later? Open Battlefield 1942 Options. It turns the fixes and extras on or off, changes the graphics fix, font size and player name, and reinstalls the master server patch if it goes missing.
+>
+> Where to find it:
+> - Start menu: search for Battlefield 1942 Options
+> - Desktop: its shortcut, if you kept it ticked
+> - Game folder: Options\App\BF1942 Options.exe
+
+The same text follows on the page that asks to restart, when Setup needs one.
+
+It offers to launch the game, which then runs as the player rather than as administrator. The uninstaller is registered with Windows, so the install can be removed from Settings > Apps > Installed apps.
 
 ---
 
@@ -119,6 +130,6 @@ Offers to launch the game, which then runs as the player rather than as administ
 
 ![Battlefield 1942 Options after a default install, Fixes and extras tab: the graphics fix, game fixes, player name, CD key, extras, display options and DirectPlay](images/options.png)
 
-Setup installs **Battlefield 1942 Options** with a Start menu shortcut, and a desktop shortcut unless the player unticks it on the [Select Additional Tasks](#5-select-additional-tasks) page. It turns the graphics fix, BF42++, 3D audio, the extras and the font size on or off without the setup file, changes the player name like the Player name page does, and has **Play** and the troubleshooting guide. Its **BF42++ settings** tab has BF42++'s own settings from `bf42++.ini`, and pointing at a setting's name explains it. Each tab shows in two columns, or in three on a screen too short for two, and the window fits the taller tab, so it opens without scrolling. The screenshot shows it right after an install from the stock config, with a player name set; **Join** and **Join our Discord** appear when `serverAddress` and `discordUrl` are set, and your `branding\` art fills the left side. See [Battlefield 1942 Options](../README.md#battlefield-1942-options) in the README for what each option does.
+Setup installs **Battlefield 1942 Options** with a Start menu shortcut, and a desktop shortcut unless the player unticks it on the [Select Additional Tasks](#5-select-additional-tasks) page. It turns the graphics fix, BF42++, 3D audio, the extras and the font size on or off without the setup file, changes the player name like the Player name page does, reinstalls the master server patch when one of its files is missing (the **Master server patch** card on the **Fixes and extras** tab), and has **Play** and the troubleshooting guide. Its **BF42++ settings** tab has BF42++'s own settings from `bf42++.ini`, and pointing at a setting's name explains it. Each tab shows in two columns, or in three on a screen too short for two, and the window fits the taller tab, so it opens without scrolling. The screenshot shows it right after an install from the stock config, with a player name set; **Join** and **Join our Discord** appear when `serverAddress` and `discordUrl` are set, and your `branding\` art fills the left side. See [Battlefield 1942 Options](../README.md#battlefield-1942-options) in the README for what each option does.
 
 ![The BF42++ settings tab: HUD, chat and console, 3D map markers, controls, performance, and graphics and files, with the explanation of Smoother gameplay showing](images/options-bf42pp.png)

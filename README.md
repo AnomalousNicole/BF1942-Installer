@@ -48,6 +48,10 @@ For the people who run your `Setup.exe`:
 - Otherwise dgVoodoo2 is installed, pre-configured with 4x MSAA and 16x anisotropic filtering.
 - If the check can't run at all (usually an antivirus blocking it), Setup asks which one to install, with DXVK as the default.
 
+**Online server list**
+- Henk's master server patch for the community master server master.bf1942.org is always installed, so the in-game server list works again (GameSpy's master server closed in 2014). Its files come from `components/master_server_patch`, never from your game folder.
+- BF1942 Options checks its files and reinstalls them when one is missing or different.
+
 **Windows parts, only if they're missing**
 - DirectPlay
 - DirectX June 2010
@@ -62,7 +66,8 @@ For the people who run your `Setup.exe`:
 - **Audio:** HRTF 3D audio through DSOAL + OpenAL Soft, and the BF42++ client improvements.
 
 **Battlefield 1942 Options**
-- A WinUI app on the Start menu and, unless the player unticks it, the desktop as "Battlefield 1942 Options - turn fixes and extras on or off", that turns the fixes and extras on or off after install, without the setup file. See [Battlefield 1942 Options](#battlefield-1942-options).
+- A WinUI app on the Start menu and, unless the player unticks it, the desktop as "Battlefield 1942 Options - turn fixes and extras on or off", that turns the fixes and extras on or off after install, without the setup file, and reinstalls the master server patch if it goes missing. See [Battlefield 1942 Options](#battlefield-1942-options).
+- Setup's Finish page says what the app does and where to find it: the Start menu (search for "Battlefield 1942 Options"), the desktop shortcut if it was kept ticked, and `Options\App\BF1942 Options.exe` in the game folder.
 
 **Troubleshooting guide**
 - `manual\Battlefield 1942 Troubleshooting.pdf` in the game folder, next to the game manual.
@@ -201,6 +206,7 @@ Five components are deliberately **not** pinned, so that every build ships their
 
 | Component | Version | Author | Obtained from |
 |---|---|---|---|
+| [Master server patch](https://www.moddb.com/games/battlefield-1942/downloads/bf1942-masterbf1942org-patch) (`master_server_patch`) | | Henk (master.bf1942.org) | Included in `components/master_server_patch`, in the game's folder layout: `BF1942.exe` (1.61, dated 23 Feb 2022), `Mods/bf1942/contentCrc32.con`, `Init.con` and `Mod.dll`, and the `Mod.dll` of `XPack1` and `XPack2`. Installed instead of your game folder's copies (an expansion your game folder doesn't have gets no `Mod.dll`), and kept in `{app}\Options\Master server patch` for BF1942 Options |
 | [BF42++](https://github.com/Casqade/bf42plusplus) | <!--v:bf42pp-->2.1<!--/v--> (latest release, resolved at build time) | uuuzbf, Casqade and sila-skandia | GitHub release, downloaded for every build; stored copy in `stored/bf42pp` as fallback |
 | [DXVK](https://github.com/doitsujin/dxvk) | <!--v:dxvk-->3.2.1<!--/v--> (latest release, resolved at build time) | Philip Rebohle (doitsujin) | GitHub release, downloaded for every build; stored `d3d8.dll` and `d3d9.dll` in `stored/dxvk` as fallback |
 | [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | <!--v:dxvk2-->2.7.1<!--/v--> (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
@@ -209,7 +215,7 @@ Five components are deliberately **not** pinned, so that every build ships their
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
 | Visual C++ Redistributable (x86) | <!--v:vcredist-->14.44.35211.0<!--/v--> (latest, resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
 | [VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) | <!--v:vulkancheck-->1.4<!--/v--> (latest release, resolved at build time) | AnomalousNicole | GitHub release, downloaded for every build; stored copy in `stored/vulkancheck` as fallback |
-| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.10.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
+| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.11.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
 
 ### Optional (leave out with `exclude`)
 
@@ -231,6 +237,8 @@ These are files written for this project. Edit them to change the defaults.
 | `components/dxvk/dxvk.conf` | DXVK settings |
 | `components/dgvoodoo2/dgVoodoo.conf` | dgVoodoo2 settings: `stretched_ar`, 4x MSAA, 16x anisotropic filtering, 1024 MB VRAM, no watermark |
 | `components/hrtf/alsoft.ini` | OpenAL Soft HRTF settings: 48 kHz, headphones, built-in HRTF |
+
+`components/master_server_patch` is marked `-text` in `.gitattributes`, so git never changes its files: BF1942 Options compares them by SHA-256 (`MasterServerPatch.cs` lists the same files and hashes). Your game folder's `BF1942.exe` and the other files the patch replaces are never shipped, and neither are SafeDisc's copy protection driver files `SECDRV.SYS` and `DrvMgt.dll`, from any folder of the game.
 
 ---
 
@@ -417,10 +425,11 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding new components.
 | BF42++'s own settings | The **BF42++ settings** tab: every setting in `bf42++.ini` (name tags, chat, 3D map markers, controls, performance, screenshots, round replays and more) as a switch, list or text box (the buddy colours as colour swatches, in order, that can be added, moved and taken out). Pointing at a setting's name shows what it does and BF42++'s default. Apply rewrites only the lines of the settings that changed, so comments, buddy colours and the ignore list stay |
 | Player name | **Use this name** works like Setup's *Set your player name*: it copies the profile the game starts with to `Settings\Profiles\<name>` (spaces and characters a folder name can't have become `_`), sets the name in it and makes it the one the game starts with |
 | CD key | **Generate a CD key**, only when no valid key, or a public one shared online, is registered (hidden when `generateSerial` is off). Uninstalling leaves the key |
+| Master server patch | Its card says whether every file of the patch is in the game folder: each is checked against the SHA-256 listed in the app (`MasterServerPatch.cs`), and one that is absent or different counts as missing. **Reinstall** acts at once (no Apply), is only enabled while something is missing, and copies the files from `Options\Master server patch` (a standalone copy: its own `Library`), only when that copy matches the hashes itself. The game folder's own files it replaces go to `Options\Backup` first. It also works when `BF1942.exe` itself is missing. With DataField42 installed, its patch in `BF1942.exe` still counts as installed, and a reinstalled exe gets DataField42's patch again |
 
 Extras your build left out show as *Not included in this installer*. DirectX, Visual C++, DirectPlay and the game itself always stay installed. DataField42, Battlefield Rich Presence and PunkBuster are separate programs, so they are added and removed on the app's **Programs** tab (or added by running Setup again, Custom, and removed in Settings > Apps). Running Setup again starts with the font and extras (also Borderless1942 and the Compatibility Profile) as they are in the game folder, and with a separate program that is gone unticked (unless `/COMPONENTS` or `/TASKS` is given), keeps dgVoodoo2 if the game runs it, and keeps the player's settings (profile and player name, controls, video, sound) as well as `bf42++.ini`, `alsoft.ini` and the graphics fix's `dxvk.conf` or `dgVoodoo.conf`. Unticking Borderless1942 or the Compatibility Profile there turns it off. It does set the resolution to the screen's and the window mode again, and puts the required fixes, BF42++ and 3D audio, back on. Installing to another folder than the existing install asks first, as the first copy would lose its entry in Installed apps.
 
-- **Where things live.** Setup installs the app in `{app}\Options\App` and keeps every fix it can switch, plus the game's original `menu.rfa` and `Battle_of_Britain.rfa`, in `{app}\Options`. Inno Setup stores identical source files once, so the setup file only grows by the app (about 17 MB).
+- **Where things live.** Setup installs the app in `{app}\Options\App` and keeps every fix it can switch, the master server patch (`Master server patch`), plus the game's original `menu.rfa` and `Battle_of_Britain.rfa`, in `{app}\Options`. Inno Setup stores identical source files once, so the setup file only grows by the app (about 17 MB).
 - **Left side.** The installer's art (or the game's name), then **Play**, **Join** (only with a server shortcut), **Join our Discord** (only with `discordUrl`), **Open game folder** and **Troubleshooting guide**, and the game folder with **Browse...** to pick another Battlefield 1942 folder (one with `BF1942.exe` in it; it is remembered for the next start). The app runs as administrator, so it starts the game, the folder and the guide through Explorer, which runs them as the signed-in user.
 - **Programs tab.** What is installed of the DirectX runtime, the Visual C++ Redistributable, DataField42, Battlefield Rich Presence and PunkBuster. DataField42, Battlefield Rich Presence and PunkBuster can be installed and removed there at any time, also when they weren't picked during install: Setup keeps their installers in `{app}\Options\Programs`, with `programs.json`, and runs them from there itself. DirectPlay has its own card on the **Fixes and extras** tab, with **Turn on** enabled while it is off. Microsoft's runtimes (DirectX, Visual C++, and the .NET 8 Desktop Runtime Battlefield Rich Presence needs) aren't kept: the app downloads each one from Microsoft when it installs it (DirectX checked against its SHA-256, Visual C++ against Microsoft's signature, .NET 8 against the SHA-512 Microsoft lists). Removing DataField42 also takes its patch out of `BF1942.exe`, which its uninstaller leaves.
 - **Layout.** Three tabs, **Fixes and extras**, **BF42++ settings** and **Programs**, with columns of cards that end on the same line (the window fits the tallest tab). The window opens at the size that shows everything, can be made bigger (the page grows with it) but not smaller, and only on a screen too small for it does the options area turn into one scrolling column; the title, Apply and Close always stay in view.
@@ -435,7 +444,7 @@ Extras your build left out show as *Not included in this installer*. DirectX, Vi
 `.\build.ps1 -Standalone` builds the app for Battlefield 1942 folders this installer did not install (an old CD install, a copy from a friend, another installer). It downloads the same components as an installer build, publishes the app and writes `output\BF1942-Options-Standalone.zip` (about 200 MB), with:
 
 - `BF1942 Options.exe` and its files, with an `options.json` that uses a state key of its own (`SOFTWARE\BF1942 Options`, so it never mixes with an installer's) and lists no separate programs (the app adds them itself). `generateSerial`, the server shortcut and `discordUrl` come from `config.json` as usual.
-- `Library\`: every fix and extra the installer would keep in `{app}\Options` (the same folder names), `VulkanCheck.exe` and `versions.json`, and in `Programs` the installers of DataField42, Battlefield Rich Presence and Punkbuster42 (the ones the build includes) with `programs.json`. With a game folder (`gameDir` or `-GameDir`) it also has that game's `menu.rfa` and `Battle_of_Britain.rfa` in `Originals`, unless they are the modified ones. Build releases with a clean game folder, so every folder can switch those extras off.
+- `Library\`: every fix and extra the installer would keep in `{app}\Options` (the same folder names), the master server patch in `Master server patch`, `VulkanCheck.exe` and `versions.json`, and in `Programs` the installers of DataField42, Battlefield Rich Presence and Punkbuster42 (the ones the build includes) with `programs.json`. With a game folder (`gameDir` or `-GameDir`) it also has that game's `menu.rfa` and `Battle_of_Britain.rfa` in `Originals`, unless they are the modified ones. Build releases with a clean game folder, so every folder can switch those extras off.
 - `Licenses\`: DSOAL's and OpenAL Soft's licences, `LICENSE` and `THIRD-PARTY-NOTICES.md`.
 
 ![A standalone copy opened on a game folder without a library: everything but DirectPlay is greyed out and the message at the bottom offers Set up](docs/images/options-setup.png)
@@ -494,7 +503,7 @@ BF1942-Installer/
 ├── installer/
 │   ├── BF1942-Installer.iss  # Inno Setup script
 │   └── BF1942Options/        # Battlefield 1942 Options (git submodule: BF1942-Installer-Options)
-├── components/               # Config files (+ LGPL audio libraries) copied into the install
+├── components/               # Config files (+ LGPL audio libraries) copied into the install, and master_server_patch
 ├── stored/                   # The newest BF42++ dsound.dll, DXVK d3d8.dll/d3d9.dll, dgVoodoo2 D3D8.dll and VulkanCheck.exe a build got, used when GitHub can't give the latest
 ├── extras/                   # Optional files with no official download
 ├── branding/                 # Your optional artwork (git-ignored)
@@ -511,6 +520,7 @@ BF1942-Installer/
 
 This installer bundles the work of these developers, and all credit goes to them:
 
+- **Master server patch**: [Henk](https://www.moddb.com/games/battlefield-1942/downloads/bf1942-masterbf1942org-patch) (master.bf1942.org)
 - **BF42++**: uuuzbf (the original [bf42plus](https://github.com/uuuzbf/bf42plus)), [Casqade](https://github.com/Casqade/bf42plusplus), and sila-skandia (round replays)
 - **DXVK**: [Philip Rebohle (doitsujin)](https://github.com/doitsujin/dxvk)
 - **dgVoodoo2**: [Dege](https://github.com/dege-diosg/dgVoodoo2)

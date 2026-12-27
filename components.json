@@ -1,6 +1,16 @@
 {
   "components": [
     {
+      "id": "master_server_patch",
+      "name": "Master server patch",
+      "version": "",
+      "author": "Henk (master.bf1942.org)",
+      "homepage": "https://www.moddb.com/games/battlefield-1942/downloads/bf1942-masterbf1942org-patch",
+      "required": true,
+      "note": "Stored in components/master_server_patch, with the game's folder layout: BF1942.exe (1.61, dated 23 Feb. 2022), Mods/bf1942 (contentCrc32.con, Init.con, Mod.dll) and Mod.dll of XPack1 and XPack2. Setup always installs these instead of the ones in the game folder, and BF1942 Options reinstalls them when one is missing or different (MasterServerPatch.cs lists the same files).",
+      "downloads": []
+    },
+    {
       "id": "bf42pp",
       "name": "BF42++",
       "version": "latest",
