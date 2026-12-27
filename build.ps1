@@ -77,7 +77,7 @@
     of the installer: output\BF1942-Options-Standalone.zip has the app and, in its Library folder, every fix and
     extra the installer would ship, with the installers of the separate programs in Library\Programs. The app
     copies the library into a game folder when the player sets it up, and installs and removes the programs on its
-    Programs tab, downloading Microsoft's runtimes from Microsoft when it installs them. Needs no Inno Setup or Microsoft Edge; a game folder is only used for the
+    Programs/Extras tab, downloading Microsoft's runtimes from Microsoft when it installs them. Needs no Inno Setup or Microsoft Edge; a game folder is only used for the
     original menu.rfa and Battle_of_Britain.rfa.
 
 .PARAMETER NoInnoUpdate
@@ -1327,7 +1327,7 @@ if ($Standalone) {
     New-Item -ItemType Directory -Force -Path $standaloneDir | Out-Null
     Copy-Item -Path (Join-Path $OptionsDir '*') -Destination $standaloneDir -Recurse
     # A state key of its own, so it never mixes with an installer's on the same PC. It adds the separate programs
-    # itself (its Programs tab), so the note that says to run the installer again goes.
+    # itself (its Programs/Extras tab), so the note that says to run the installer again goes.
     $optionsSettings.stateKey = 'SOFTWARE\BF1942 Options'
     $optionsSettings.separatePrograms = @()
     [IO.File]::WriteAllText((Join-Path $standaloneDir 'options.json'), ($optionsSettings | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
