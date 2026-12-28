@@ -279,14 +279,18 @@ Source: "{#Extras}\Fonts\4x\Font.rfa"; DestDir: "{app}\Options\Fonts\4x"; Flags:
 #endif
 
 ; The master server patch: BF1942.exe and its files in Mods. An expansion the game folder doesn't have gets no Mod.dll
+; (a -Quick build without a game folder keeps both)
 #define MasterPatchExcludes ""
-#if !DirExists(GameDir + "\Mods\XPack1")
+#if DirExists(GameDir) && !DirExists(GameDir + "\Mods\XPack1")
   #define MasterPatchExcludes "\Mods\XPack1,"
 #endif
-#if !DirExists(GameDir + "\Mods\XPack2")
+#if DirExists(GameDir) && !DirExists(GameDir + "\Mods\XPack2")
   #define MasterPatchExcludes MasterPatchExcludes + "\Mods\XPack2"
 #endif
 Source: "{#Deps}\master_server_patch\*"; Excludes: "{#MasterPatchExcludes}"; DestDir: "{app}"; Components: required\masterserver; Flags: ignoreversion recursesubdirs
+; Installing over a folder where BF1942 Options installed DataField42: the BF1942.exe the app puts back when DataField42
+; is removed is replaced as well, or removing it would undo the master server patch. It stays the app's file
+Source: "{#Deps}\master_server_patch\BF1942.exe"; DestDir: "{app}\Options\Backup\Before DataField42"; Check: BeforeDataField42Kept; Flags: ignoreversion overwritereadonly uninsneveruninstall
 ; Required fixes (next to BF1942.exe)
 Source: "{#Deps}\bf42pp\*"; Excludes: "bf42++.ini"; DestDir: "{app}"; Components: required\bf42pp; Flags: ignoreversion
 Source: "{#Deps}\hrtf\*"; Excludes: "*.txt,alsoft.ini"; DestDir: "{app}"; Components: required\hrtf; Flags: ignoreversion
@@ -1137,6 +1141,13 @@ function DataField42PatchNeeded: Boolean;
 begin
   { DataField42 is a 64-bit program }
   Result := IsWin64 and DataField42Here and FileExists(ExpandConstant('{app}\DataField42.exe'));
+end;
+
+{ BF1942 Options installed DataField42 here and kept the BF1942.exe from before, which it puts back when DataField42
+  is removed: that copy must be the master server patch's exe too }
+function BeforeDataField42Kept: Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\Options\Backup\Before DataField42\BF1942.exe'));
 end;
 
 function FindDataField42Uninstaller(var Cmd: String): Boolean;

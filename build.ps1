@@ -182,6 +182,33 @@ function Stop-Build([string]$Text) {
     exit 1
 }
 
+# The master server patch's files must be the ones BF1942 Options checks for (MasterServerPatch.cs in the app's
+# source), so a file an antivirus removed or a changed copy stops the build instead of reaching players
+function Test-MasterServerPatch([string]$PatchDir, [string]$Source) {
+    $code = Get-Content -LiteralPath $Source -Raw
+    $consts = @{}
+    foreach ($m in [regex]::Matches($code, 'const string (\w+) = "([0-9A-Fa-f]{64})"')) { $consts[$m.Groups[1].Value] = $m.Groups[2].Value }
+    $start = $code.IndexOf('MasterServerFiles =')
+    $count = 0
+    if ($start -ge 0) {
+        $list = $code.Substring($start, $code.IndexOf('};', $start) - $start)
+        foreach ($m in [regex]::Matches($list, '\(@?"([^"]+)",\s*(?:"([0-9A-Fa-f]{64})"|(\w+))\)')) {
+            $name = $m.Groups[1].Value
+            $hash = if ($m.Groups[2].Success) { $m.Groups[2].Value } else { $consts[$m.Groups[3].Value] }
+            $file = Join-Path $PatchDir $name
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) {
+                Stop-Build "$name is missing from the master server patch in $PatchDir (an antivirus may have removed it)"
+            }
+            if (-not $hash -or (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $hash.ToUpperInvariant()) {
+                Stop-Build "$name in $PatchDir is not the master server patch's file that BF1942 Options checks for (MasterServerPatch.cs)"
+            }
+            $count++
+        }
+    }
+    if ($count -eq 0) { Stop-Build "Could not read the master server patch's file list from $Source" }
+    Write-Info "Master server patch: all $count files match BF1942 Options"
+}
+
 New-Item -ItemType Directory -Force -Path $BuildDir | Out-Null
 try {
     $argText = foreach ($a in $PSBoundParameters.GetEnumerator()) {
@@ -1280,6 +1307,7 @@ if (-not (Test-Path -LiteralPath $optionsProject)) {
         Stop-Build "The BF1942 Options source is missing (installer\BF1942Options is a git submodule).`n       In a git clone, run: git submodule update --init`n       A ZIP download from GitHub leaves it empty - clone the repository with git --recurse-submodules instead."
     }
 }
+Test-MasterServerPatch (Join-Path $Root 'components\master_server_patch') (Join-Path (Split-Path $optionsProject) 'MasterServerPatch.cs')
 if (Test-Path -LiteralPath $OptionsDir) { Remove-Item -LiteralPath $OptionsDir -Recurse -Force }
 # A clean publish every time: an incremental one can keep a stale BF1942 Options.deps.json that misses an
 # assembly new code needs (System.Text.RegularExpressions once), and the app then fails to start reading
