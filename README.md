@@ -409,7 +409,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding new components.
 
 ![Battlefield 1942 Options after a default install, Fixes tab: the graphics fix, game fixes, master server patch, display options and DirectPlay](docs/images/options.png)
 
-![The BF42++ Settings tab: HUD, chat and console, 3D map markers, controls, performance, and graphics and files, with the explanation of Smoother gameplay showing](docs/images/options-bf42pp.png)
+![The BF42++ Settings tab: HUD, chat and console, 3D map markers, controls, performance, and graphics and files](docs/images/options-bf42pp.png)
 
 ![The Programs/Extras tab: the player name, CD key and extras, then the DirectX runtime, Battlefield Rich Presence, the Visual C++ Redistributable, DataField42 and PunkBuster, each with what is installed now and its buttons](docs/images/options-programs-installed.png)
 
@@ -448,7 +448,7 @@ Extras your build left out show as *Not included in this installer*. DirectX, Vi
 - `Library\`: every fix and extra the installer would keep in `{app}\Options` (the same folder names), the master server patch in `Master server patch`, `VulkanCheck.exe` and `versions.json`, and in `Programs` the installers of DataField42, Battlefield Rich Presence and Punkbuster42 (the ones the build includes) with `programs.json`. With a game folder (`gameDir` or `-GameDir`) it also has that game's `menu.rfa` and `Battle_of_Britain.rfa` in `Originals`, unless they are the modified ones. Build releases with a clean game folder, so every folder can switch those extras off.
 - `Licenses\`: DSOAL's and OpenAL Soft's licences, `LICENSE` and `THIRD-PARTY-NOTICES.md`.
 
-![A standalone copy opened on a game folder without a library: everything but DirectPlay is greyed out and the message at the bottom offers Set up](docs/images/options-setup.png)
+![A standalone copy opened on a game folder without a library: the fixes are greyed out and the message at the bottom offers Set up](docs/images/options-setup.png)
 
 Players extract it anywhere and run `BF1942 Options.exe`. It opens the game folder from the game's registry entry (or the folder it was extracted in), or they pick it with **Browse...**. A folder that has no `Options` library gets a **Set up** button: it copies `Library` to `Options` in the game folder and keeps the folder's own `menu.rfa` and `Battle_of_Britain.rfa` in `Options\Originals`. Nothing in the game changes until **Apply**, and from then on the folder works like one Setup installed. Any file of the folder's own that **Apply** replaces or removes (a `d3d8.dll` or `dsound.dll` from another fix or mod, its `Font.rfa`, ...) is kept in `Options\Backup` first. The troubleshooting guide is written for the installer, so the zip goes without it.
 
