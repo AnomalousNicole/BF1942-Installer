@@ -213,7 +213,8 @@ Source: "{#BuildDir}\VulkanCheck.exe"; Flags: dontcopy
 ; The files of the master server patch always come from components\master_server_patch, never from the game folder
 ; (the same list is in BF1942 Options' MasterServerPatch.cs).
 ; SECDRV.SYS and DrvMgt.dll (the SafeDisc copy protection driver, which Windows blocks) are never shipped, in any folder.
-Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,SECDRV.SYS,DrvMgt.dll"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
+; fpupdate.exe (the old EA patch updater) is never shipped either.
+Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,SECDRV.SYS,DrvMgt.dll,\fpupdate.exe"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The player's settings (profile and player name, controls, video, sound, server settings) only go in when missing,
 ; so running Setup again keeps them. Setup sets the screen resolution and windowed mode in them afterwards.
 Source: "{#GameDir}\Mods\bf1942\Settings\*"; DestDir: "{app}\Mods\bf1942\Settings"; Components: game; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
