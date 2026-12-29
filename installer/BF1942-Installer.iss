@@ -2308,7 +2308,9 @@ begin
   HasSettings := FolderHasFiles(SettingsFolder, True);
   HasMods := PlayerMods.Count > 0;
   if UninstallSilent or not (HasShots or HasReplays or HasSettings or HasMods) then Exit;
-  Form := CreateCustomForm(ScaleX(400), ScaleY(220), False, True);
+  { CreateCustomForm scales the size itself: ScaleX/ScaleY here would scale it twice. KeepSizeX stops
+    WizardSizePercent from widening it past the text }
+  Form := CreateCustomForm(400, 220, True, True);
   try
     Form.Caption := '{#InstallerTitle}';
     Info := TNewStaticText.Create(Form);
