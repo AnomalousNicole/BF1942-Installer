@@ -1456,6 +1456,9 @@ $patchDir = Join-Path $DepsDir 'master_server_patch'
 foreach ($f in Get-ChildItem -LiteralPath $patchDir -Recurse -File) { $sizes.Remove($GameDir.TrimEnd('\') + $f.FullName.Substring($patchDir.Length)) }
 # And SafeDisc's driver files, in any folder of the game
 foreach ($k in @($sizes.Keys | Where-Object { (Split-Path $_ -Leaf) -in 'SECDRV.SYS', 'DrvMgt.dll' })) { $sizes.Remove($k) }
+# And the Patch Data folder (EA's 1.6 patch's copy of the expansion files, never read by the game)
+$patchData = (Join-Path $GameDir 'Patch Data') + '\'
+foreach ($k in @($sizes.Keys | Where-Object { $_.StartsWith($patchData, [StringComparison]::OrdinalIgnoreCase) })) { $sizes.Remove($k) }
 $totalBytes = [math]::Max([double]1, [double]($sizes.Values | Measure-Object -Sum).Sum)
 
 # The bar is redrawn in place on the line below the step header (Write-Progress would draw at the top of the window)

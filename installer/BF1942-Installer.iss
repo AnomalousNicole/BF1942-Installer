@@ -212,9 +212,12 @@ Source: "{#BuildDir}\VulkanCheck.exe"; Flags: dontcopy
 ; The game folder's own Font.rfa is never shipped - Font.rfa always comes from the Font component
 ; The files of the master server patch always come from components\master_server_patch, never from the game folder
 ; (the same list is in BF1942 Options' MasterServerPatch.cs).
+; Patch Data is not shipped: EA's 1.6 patch kept a copy of its expansion files there for an expansion installed after it.
+; The game never reads it, its files are the same as in Mods, and its XPack1\Mod.dll is the SafeDisc one, which doesn't
+; match the master server patch.
 ; SECDRV.SYS and DrvMgt.dll (the SafeDisc copy protection driver, which Windows blocks) are never shipped, in any folder.
 ; fpupdate.exe (the old EA patch updater) is never shipped either.
-Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,SECDRV.SYS,DrvMgt.dll,\fpupdate.exe"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,\Patch Data,SECDRV.SYS,DrvMgt.dll,\fpupdate.exe"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
 ; The player's settings (profile and player name, controls, video, sound, server settings) only go in when missing,
 ; so running Setup again keeps them. Setup sets the screen resolution and windowed mode in them afterwards.
 Source: "{#GameDir}\Mods\bf1942\Settings\*"; DestDir: "{app}\Mods\bf1942\Settings"; Components: game; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
@@ -452,6 +455,11 @@ Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$d = '{code:PSApp}\'; $w = '{code:WholeFolderValue}'; Get-NetFirewallApplicationFilter | Where-Object {{ $p = $_.Program; $p -and $p.StartsWith($d, [StringComparison]::OrdinalIgnoreCase) -and ($w -eq '1' -or $p.Substring($d.Length) -match '^(BF1942[^\\]*|DedicatedServer|BlackScreen|pbsvc|DataField42[^\\]*|Borderless1942|bf42\+\+)\.exe$' -or $p.Substring($d.Length) -match '^(pb|Options|AdminTool|Mods|eReg)\\') } | Get-NetFirewallRule | Remove-NetFirewallRule"""; RunOnceId: "RemoveFirewallRules32"; Check: not IsWin64; Flags: runhidden waituntilterminated
 
 [InstallDelete]
+; Patch Data, which earlier versions of Setup installed (see the game files in [Files]), goes: only its XPack1 and
+; XPack2 folders, and the folder itself once empty, so a Patch Data folder that is not EA's stays
+Type: filesandordirs; Name: "{app}\Patch Data\XPack1"
+Type: filesandordirs; Name: "{app}\Patch Data\XPack2"
+Type: dirifempty; Name: "{app}\Patch Data"
 ; Installing over an earlier install with DXVK: its d3d9.dll goes first, so it doesn't stay next to dgVoodoo2 (d3d8.dll
 ; is replaced, and with either DXVK both are). dxvk.conf and dgVoodoo.conf stay with the player's settings: each fix
 ; reads only its own
