@@ -1,6 +1,6 @@
 # Third-party notices
 
-This repository contains **no unmodified game files** The third-party binaries it includes are the LGPL audio libraries and the optional extras listed below. The modified game files, the Battle of Britain map without the air raid siren and the master server patch, are also listed below. `build.ps1` downloads every other component from its official source when you build, and checks its SHA-256.
+This repository contains **no unmodified game files** apart from the game's settings files (`components/settings`: the `.con` files of `Mods\bf1942\Settings`, © Electronic Arts / DICE), which Setup installs so every install starts with the same settings. The third-party binaries it includes are the LGPL audio libraries and the optional extras listed below. The modified game files, the Battle of Britain map without the air raid siren and the master server patch, are also listed below. `build.ps1` downloads every other component from its official source when you build, and checks its SHA-256.
 
 > [!IMPORTANT]
 > **If you distribute an installer you built,** you are redistributing everything inside it. Check each project's terms first. Several projects publish no license file, so their authors keep all rights. Ask them before sharing their work widely.
@@ -22,7 +22,7 @@ This repository contains **no unmodified game files** The third-party binaries i
 
 ## Inside Battlefield 1942 Options
 
-[BF1942-Installer-Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) <!--v:options-->1.13.0<!--/v--> (MIT, a git submodule at `installer\BF1942Options`) is published self-contained, so the installer also ships:
+[BF1942-Installer-Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) <!--v:options-->1.15.0<!--/v--> (MIT, a git submodule at `installer\BF1942Options`) is published self-contained, so the installer also ships:
 
 | Component | Author | License | Source |
 |---|---|---|---|

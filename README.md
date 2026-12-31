@@ -544,5 +544,5 @@ The installer was created by **Nicole @ MoonGamers**.
 The scripts and configuration in this repository are released under the [MIT License](LICENSE).
 
 - **Bundled components** keep their own licenses. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-- **Battlefield 1942** is © Electronic Arts / DICE. No game files are included.
+- **Battlefield 1942** is © Electronic Arts / DICE. No game files are included, apart from the game's settings files (`components/settings`, the `.con` files of `Mods\bf1942\Settings`).
 - This is a community project. It is not affiliated with EA, DICE, Even Balance or any of the projects above.
