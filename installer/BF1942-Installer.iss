@@ -144,8 +144,8 @@ Name: "required\renderer"; Description: "DXVK {#Ver_dxvk} (auto-detected), DXVK 
 Name: "required\directx"; Description: "DirectX End-User Runtime (June 2010) (only if missing)"; Types: recommended custom; Flags: fixed
 Name: "required\vcredist"; Description: "Visual C++ Redistributable x86 {#VCVer} (only if missing)"; Types: recommended custom; Flags: fixed
 Name: "required\directplay"; Description: "Enable Windows DirectPlay feature (only if not enabled)"; Types: recommended custom; Flags: fixed
-; 3D audio is ticked for both types but can be left out: BF1942 Options turns it on or off later as well
-Name: "hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: recommended custom
+; 3D audio is unticked unless the player ticks it (Custom); BF1942 Options turns it on or off later as well
+Name: "hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: custom
 #if Has_bobsiren
 Name: "bobsiren"; Description: "Battle of Britain - disable the air raid siren (Nicole @ MoonGamers)"; Types: custom
 #endif
@@ -1484,6 +1484,12 @@ begin
   SelectedFor := WizardDirValue;
   Lib := AddBackslash(WizardDirValue) + 'Options\';
   Archives := AddBackslash(WizardDirValue) + 'Mods\bf1942\Archives\';
+  { 3D audio is unticked by default, and unticking it removes DSOAL: a game folder that has DSOAL but no library copy
+    to compare it with (an older install, or DSOAL put there by hand) keeps it }
+  if (ExpandConstant('{param:COMPONENTS|}') = '') and not FileExists(Lib + 'DSOAL\dsound_next.dll') and
+     FileExists(AddBackslash(WizardDirValue) + 'dsound_next.dll') and
+     FileExists(AddBackslash(WizardDirValue) + 'dsoal-aldrv.dll') then
+    WizardSelectComponents('hrtf');
   if not DirExists(Lib) then Exit;
   if ExpandConstant('{param:COMPONENTS|}') = '' then begin
     Found := False;
@@ -1539,7 +1545,8 @@ begin
         WizardSelectComponents('!bobsiren');
     end;
 #endif
-    { 3D audio: on when DSOAL's files in the game folder are the library's, as BF1942 Options reads it }
+    { 3D audio: on when DSOAL's files in the game folder are the library's, as BF1942 Options reads it (a folder
+      without the library's copy: see above) }
     if FileExists(Lib + 'DSOAL\dsound_next.dll') then begin
       if SameFileContent(AddBackslash(WizardDirValue) + 'dsound_next.dll', Lib + 'DSOAL\dsound_next.dll') and
          SameFileContent(AddBackslash(WizardDirValue) + 'dsoal-aldrv.dll', Lib + 'DSOAL\dsoal-aldrv.dll') then
@@ -1830,6 +1837,32 @@ begin
   Log('Player name ' + PlayerName + ' set in the profile ' + NewProfile + ', which the game now starts with');
 end;
 
+{ Without 3D audio the game must not ask for hardware sound buffers: Windows has had none since Vista, and only DSOAL
+  gives the game some. game.setHardware 1 (the game's Hardware acceleration option) is set to 0 in every Sound*.con in
+  Settings and its profiles. Nothing is changed with 3D audio on, so the player's own choice stays }
+procedure TurnOffSoundHardwareInDir(const Dir: String);
+var
+  FR: TFindRec;
+begin
+  if FindFirst(Dir + '\*', FR) then
+    try
+      repeat
+        if (FR.Name <> '.') and (FR.Name <> '..') then begin
+          if FR.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+            TurnOffSoundHardwareInDir(Dir + '\' + FR.Name)
+          else if (CompareText(Copy(FR.Name, 1, 5), 'Sound') = 0) and
+                  (CompareText(ExtractFileExt(FR.Name), '.con') = 0) and
+                  (ConValue(Dir + '\' + FR.Name, 'game.setHardware') = '1') then begin
+            SetConLine(Dir + '\' + FR.Name, 'game.setHardware ', 'game.setHardware 0');
+            Log('game.setHardware 0 in ' + Dir + '\' + FR.Name + ' (3D audio is off)');
+          end;
+        end;
+      until not FindNext(FR);
+    finally
+      FindClose(FR);
+    end;
+end;
+
 { ---------- Wizard ---------- }
 
 var
@@ -1969,7 +2002,7 @@ begin
     L('  HRTF 3D audio - DSOAL + OpenAL Soft, developed by Chris Robinson (kcat)') +
     L('    https://github.com/kcat/dsoal') +
     L('    https://github.com/kcat/openal-soft') +
-    L('    3D positional audio. Ticked unless you untick it; BF1942 Options turns it on or off later.') +
+    L('    3D positional audio. Off unless you tick it; BF1942 Options turns it on or off later.') +
     L('');
 #if Has_bobsiren
   S := S + L('  Battle of Britain - disable siren - created by Nicole @ MoonGamers') +
@@ -2247,6 +2280,8 @@ begin
     ApplyPlayerName;
     { Also mends a profile an earlier Setup made incomplete, when no player name is set this time }
     CompleteProfile(SettingsDir(ExpandConstant('{app}')), ActiveProfile(ExpandConstant('{app}')));
+    if not WizardIsComponentSelected('hrtf') then
+      TurnOffSoundHardwareInDir(RemoveBackslash(SettingsDir(ExpandConstant('{app}'))));
     ConfigureDisplayMode;
     { Also when Borderless1942.exe is already there (turned on in BF1942 Options, or by an earlier install):
       installing over it puts the game's own VideoDefault.con back, which would make the game fullscreen again }

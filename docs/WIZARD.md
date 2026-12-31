@@ -64,7 +64,7 @@ When the game is already installed in another folder, **Next** asks before insta
 
 ![Select Components](images/wizard/07-select-components.jpg)
 
-**Recommended installation** ticks the game, the required fixes, HRTF 3D audio and the default font. **Custom installation** (shown) opens up the optional components, which start unticked, apart from **HRTF - DSOAL + OpenAL Soft (3D audio)**, which is ticked and can be unticked. The game and the required fixes are always installed and cannot be unticked; the first required fix is **Master server patch (Henk, master.bf1942.org) - the online server list**, which installs `BF1942.exe` and its files in `Mods` from `components\master_server_patch` in place of your game folder's copies; the renderer line shows both DXVK and the dgVoodoo2 fallback, because which one is installed is decided by the graphics card, not by the player.
+**Recommended installation** ticks the game, the required fixes and the default font. **Custom installation** (shown) opens up the optional components, which start unticked, among them **HRTF - DSOAL + OpenAL Soft (3D audio)**. The game and the required fixes are always installed and cannot be unticked; the first required fix is **Master server patch (Henk, master.bf1942.org) - the online server list**, which installs `BF1942.exe` and its files in `Mods` from `components\master_server_patch` in place of your game folder's copies; the renderer line shows both DXVK and the dgVoodoo2 fallback, because which one is installed is decided by the graphics card, not by the player.
 
 Scrolling down reaches the rest of the extras and the font, where exactly one size can be picked:
 

@@ -63,7 +63,7 @@ For the people who run your `Setup.exe`:
 - **Folder:** the game only goes to an empty folder or a new one. Setup won't install into a folder that already has files in it, such as another copy of the game, and its message names a file it found there. The exception is a copy of the game this Setup installed: running Setup again there updates it.
 - **Serial:** a valid existing serial is kept, unless it is a public one shared online (BF42++ swaps those for a different key every launch). Otherwise a random 22-character one is generated. This can be turned off.
 - **Display:** the game is set to the primary monitor's resolution and refresh rate (`game.setGameDisplayMode W H 32 Hz`).
-- **Audio:** HRTF 3D audio through DSOAL + OpenAL Soft (ticked, but the player can untick it; BF1942 Options turns it on or off later), and the BF42++ client improvements.
+- **Audio:** HRTF 3D audio through DSOAL + OpenAL Soft (optional and unticked unless the player ticks it; BF1942 Options turns it on or off later), and the BF42++ client improvements.
 
 **Battlefield 1942 Options**
 - A WinUI app on the Start menu and, unless the player unticks it, the desktop as "Battlefield 1942 Options - turn fixes and extras on or off", that turns the fixes and extras on or off after install, without the setup file, and reinstalls the master server patch if it goes missing. See [Battlefield 1942 Options](#battlefield-1942-options).
@@ -212,11 +212,11 @@ Five components are deliberately **not** pinned, so that every build ships their
 | [DXVK](https://github.com/doitsujin/dxvk) | <!--v:dxvk-->3.2.1<!--/v--> (latest release, resolved at build time) | Philip Rebohle (doitsujin) | GitHub release, downloaded for every build; stored `d3d8.dll` and `d3d9.dll` in `stored/dxvk` as fallback |
 | [DXVK](https://github.com/doitsujin/dxvk) (`dxvk2`) | <!--v:dxvk2-->2.7.1<!--/v--> (locked) | Philip Rebohle (doitsujin) | GitHub release. For graphics cards that can run 2.7.1 but not 3.x |
 | [dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2) | <!--v:dgvoodoo2-->2.87.8<!--/v--> (latest release, resolved at build time) | Dege | GitHub release, downloaded for every build; stored `D3D8.dll` in `stored/dgvoodoo2` as fallback |
-| HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | DSOAL <!--v:dsoal-->5.3.1.904<!--/v-->, OpenAL Soft <!--v:openalsoft-->1.23.1<!--/v--> | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL). Optional for the player (component `hrtf`, ticked by default); the build always includes it |
+| HRTF: [DSOAL](https://github.com/kcat/dsoal) + [OpenAL Soft](https://github.com/kcat/openal-soft) | DSOAL <!--v:dsoal-->5.3.1.904<!--/v-->, OpenAL Soft <!--v:openalsoft-->1.23.1<!--/v--> | Chris Robinson (kcat) | Included in `components/hrtf` (LGPL). Optional for the player (component `hrtf`, unticked by default); the build always includes it |
 | DirectX End-User Runtime | June 2010 | Microsoft | download.microsoft.com |
 | Visual C++ Redistributable (x86) | <!--v:vcredist-->14.44.35211.0<!--/v--> (latest, resolved at build time) | Microsoft | aka.ms, with the Microsoft signature verified |
 | [VulkanCheck](https://github.com/AnomalousNicole/VulkanCheck) | <!--v:vulkancheck-->1.4<!--/v--> (latest release, resolved at build time) | AnomalousNicole | GitHub release, downloaded for every build; stored copy in `stored/vulkancheck` as fallback |
-| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.14.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
+| [Battlefield 1942 Options](https://github.com/AnomalousNicole/BF1942-Installer-Options) | <!--v:options-->1.15.0<!--/v--> | AnomalousNicole | Built from the `installer\BF1942Options` submodule |
 
 ### Optional (leave out with `exclude`)
 
@@ -416,7 +416,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding new components.
 | Can be switched | How |
 |---|---|
 | Graphics fix: the latest DXVK, DXVK 2.7.1, dgVoodoo2 or None | Swaps `d3d8.dll` / `d3d9.dll`; None removes them, so the game uses its own Direct3D 8 (running Setup again puts a fix back). `dxvk.conf` and `dgVoodoo.conf` stay with the player's settings (each fix reads only its own; a missing one is put back). **Check my graphics card** runs `VulkanCheck.exe`, like Setup |
-| BF42++ and 3D positional audio | Each on its own. With BF42++ on, DSOAL is `dsound_next.dll` behind BF42++'s `dsound.dll`; without it, DSOAL is `dsound.dll`. `bf42++.ini` and `alsoft.ini` are kept |
+| BF42++ and 3D positional audio | Each on its own. With BF42++ on, DSOAL is `dsound_next.dll` behind BF42++'s `dsound.dll`; without it, DSOAL is `dsound.dll`. `bf42++.ini` and `alsoft.ini` are kept. With 3D audio off, Apply also turns the game's Hardware acceleration sound option off (`game.setHardware 0`) |
 | Font size | Copies one of the fonts Setup keeps in `{app}\Options\Fonts` (from `extras\Fonts` at build time) |
 | Higher resolution UI, Battle of Britain siren | Swaps `menu.rfa` / `Battle_of_Britain.rfa` with the modified or original copy |
 | Borderless1942 | Its exe, its desktop shortcut and `renderer.setFullScreen` in `VideoDefault.con` |
