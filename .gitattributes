@@ -16,3 +16,6 @@
 
 # Compared by SHA-256 (BF1942 Options), so never with converted line endings
 **/master_server_patch/** -text
+
+# The game's settings files, kept byte for byte as the game wrote them (some lines end in a lone CR)
+components/settings/** -text

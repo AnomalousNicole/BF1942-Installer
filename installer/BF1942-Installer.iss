@@ -141,10 +141,11 @@ Name: "required"; Description: "Required fixes (always installed)"; Types: recom
 Name: "required\masterserver"; Description: "Master server patch (Henk, master.bf1942.org) - the online server list"; Types: recommended custom; Flags: fixed
 Name: "required\bf42pp"; Description: "BF42++ {#Ver_bf42pp} (uuuzbf, Casqade, sila-skandia)"; Types: recommended custom; Flags: fixed
 Name: "required\renderer"; Description: "DXVK {#Ver_dxvk} (auto-detected), DXVK {#Ver_dxvk2} for older graphics cards, or dgVoodoo2 {#Ver_dgvoodoo2} fallback"; Types: recommended custom; Flags: fixed
-Name: "required\hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: recommended custom; Flags: fixed
 Name: "required\directx"; Description: "DirectX End-User Runtime (June 2010) (only if missing)"; Types: recommended custom; Flags: fixed
 Name: "required\vcredist"; Description: "Visual C++ Redistributable x86 {#VCVer} (only if missing)"; Types: recommended custom; Flags: fixed
 Name: "required\directplay"; Description: "Enable Windows DirectPlay feature (only if not enabled)"; Types: recommended custom; Flags: fixed
+; 3D audio is ticked for both types but can be left out: BF1942 Options turns it on or off later as well
+Name: "hrtf"; Description: "HRTF - DSOAL + OpenAL Soft (3D audio)"; Types: recommended custom
 #if Has_bobsiren
 Name: "bobsiren"; Description: "Battle of Britain - disable the air raid siren (Nicole @ MoonGamers)"; Types: custom
 #endif
@@ -218,10 +219,15 @@ Source: "{#BuildDir}\VulkanCheck.exe"; Flags: dontcopy
 ; SECDRV.SYS and DrvMgt.dll (the SafeDisc copy protection driver, which Windows blocks) are never shipped, in any folder.
 ; fpupdate.exe (the old EA patch updater) is never shipped either.
 Source: "{#GameDir}\*"; Excludes: "\Mods\bf1942\Archives\Font.rfa,\Tools,\Mods\bf1942\Settings,\BF1942.exe,\Mods\bf1942\contentCrc32.con,\Mods\bf1942\Init.con,\Mods\bf1942\Mod.dll,\Mods\XPack1\Mod.dll,\Mods\XPack2\Mod.dll,\Patch Data,SECDRV.SYS,DrvMgt.dll,\fpupdate.exe"; DestDir: "{app}"; Components: game; Flags: ignoreversion recursesubdirs createallsubdirs
+#endif
 ; The player's settings (profile and player name, controls, video, sound, server settings) only go in when missing,
 ; so running Setup again keeps them. Setup sets the screen resolution and windowed mode in them afterwards.
-Source: "{#GameDir}\Mods\bf1942\Settings\*"; DestDir: "{app}\Mods\bf1942\Settings"; Components: game; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
+; They come from a copy of the game's Mods\bf1942\Settings kept in the repository (components\settings), never from
+; the game folder, so every build installs the same settings.
+#if !FileExists(Root + "\components\settings\Profile.con")
+  #error The game's settings are missing from components\settings
 #endif
+Source: "{#Root}\components\settings\*"; DestDir: "{app}\Mods\bf1942\Settings"; Components: game; Flags: onlyifdoesntexist recursesubdirs createallsubdirs
 ; /COMPONENTS without a font: the default font, unless the game folder has a font already (see NoFontSelected)
 Source: "{#Extras}\Fonts\{#DefaultFontDir}\Font.rfa"; DestDir: "{app}\Mods\bf1942\Archives"; Check: NoFontSelected; Flags: onlyifdoesntexist
 
@@ -297,11 +303,11 @@ Source: "{#Deps}\master_server_patch\*"; Excludes: "{#MasterPatchExcludes}"; Des
 Source: "{#Deps}\master_server_patch\BF1942.exe"; DestDir: "{app}\Options\Backup\Before DataField42"; Check: BeforeDataField42Kept; Flags: ignoreversion overwritereadonly uninsneveruninstall
 ; Required fixes (next to BF1942.exe)
 Source: "{#Deps}\bf42pp\*"; Excludes: "bf42++.ini"; DestDir: "{app}"; Components: required\bf42pp; Flags: ignoreversion
-Source: "{#Deps}\hrtf\*"; Excludes: "*.txt,alsoft.ini"; DestDir: "{app}"; Components: required\hrtf; Flags: ignoreversion
+Source: "{#Deps}\hrtf\*"; Excludes: "*.txt,alsoft.ini"; DestDir: "{app}"; Components: hrtf; Flags: ignoreversion
 ; Their settings files only when missing, so the player's own settings stay (BF1942 Options does the same)
 Source: "{#Deps}\bf42pp\bf42++.ini"; DestDir: "{app}"; Components: required\bf42pp; Flags: onlyifdoesntexist
-Source: "{#Deps}\hrtf\alsoft.ini"; DestDir: "{app}"; Components: required\hrtf; Flags: onlyifdoesntexist
-Source: "{#Deps}\hrtf\*.txt"; DestDir: "{app}\Licenses"; Components: required\hrtf; Flags: ignoreversion
+Source: "{#Deps}\hrtf\alsoft.ini"; DestDir: "{app}"; Components: hrtf; Flags: onlyifdoesntexist
+Source: "{#Deps}\hrtf\*.txt"; DestDir: "{app}\Licenses"; Components: hrtf; Flags: ignoreversion
 Source: "{#Deps}\dxvk\*"; Excludes: "dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK; Flags: ignoreversion
 Source: "{#Deps}\dxvk2\*"; Excludes: "*.dxvk-cache,dxvk.conf"; DestDir: "{app}"; Components: required\renderer; Check: UseDXVK2; Flags: ignoreversion
 ; The renderer's config file only when missing, so the player's own settings in it stay. AddDxvkConfLines adds the
@@ -1463,8 +1469,8 @@ end;
 
 { Installing over a game folder: the font, the extras and the skip-intro choice start as they are in the folder now,
   so running Setup again doesn't undo what was changed in BF1942 Options since (the renderer: DetectRenderer).
-  /COMPONENTS and /TASKS on the command line still decide. The required fixes, BF42++ and 3D audio, are always put
-  back: they are what Setup is run again for. }
+  /COMPONENTS and /TASKS on the command line still decide, and so does 3D audio as BF1942 Options left it. The required
+  fixes, BF42++ among them, are always put back: they are what Setup is run again for. }
 var
   SelectedFor: String;   { the folder the component list was last set up for }
 
@@ -1533,6 +1539,14 @@ begin
         WizardSelectComponents('!bobsiren');
     end;
 #endif
+    { 3D audio: on when DSOAL's files in the game folder are the library's, as BF1942 Options reads it }
+    if FileExists(Lib + 'DSOAL\dsound_next.dll') then begin
+      if SameFileContent(AddBackslash(WizardDirValue) + 'dsound_next.dll', Lib + 'DSOAL\dsound_next.dll') and
+         SameFileContent(AddBackslash(WizardDirValue) + 'dsoal-aldrv.dll', Lib + 'DSOAL\dsoal-aldrv.dll') then
+        WizardSelectComponents('hrtf')
+      else
+        WizardSelectComponents('!hrtf');
+    end;
     { Without these, Setup would install them again from the components picked last time }
 #if Has_borderless1942
     if IsWin64 then begin
@@ -1740,8 +1754,51 @@ begin
     SetConLine(Dir + 'Profile.con', 'game.setProfile', 'game.setProfile "' + NewProfile + '"');
 end;
 
+{ A profile needs every file the game runs from it: Settings\Default's .con files run Profiles\<name>\Sound.con,
+  SinglePlayerSettings.con, Controls\... and the rest. The game only fills in the profiles Custom and Default itself, on
+  its first start, from Profiles\Default and the templates in Settings\Default. A profile without them gets a Sound.con
+  with made-up values (thousands of millions of channels) and no SinglePlayerSettings.con, and the game crashes when a
+  map has loaded. A profile file that is missing is taken from Profiles\Default, else from the template the game uses }
+procedure FillProfileFile(const Dest, Profile, Template: String; Replace: Boolean);
+var
+  Source: String;
+begin
+  if FileExists(Dest) and not Replace then Exit;
+  if FileExists(Profile) then Source := Profile else Source := Template;
+  if not FileExists(Source) then Exit;
+  ForceDirectories(ExtractFileDir(Dest));
+  if CopyFile(Source, Dest, False) then
+    Log('Profile file ' + Dest + ' from ' + Source)
+  else
+    Log('Could not copy ' + Source + ' to ' + Dest);
+end;
+
+procedure CompleteProfile(const Settings, Profile: String);
+var
+  Dir, Def, Tpl: String;
+  Broken: Boolean;
+begin
+  Dir := Settings + 'Profiles\' + Profile + '\';
+  Def := Settings + 'Profiles\Default\';
+  Tpl := Settings + 'Default\';
+  if (Profile = '') or not DirExists(Dir) then Exit;
+  { A profile an earlier Setup made without SinglePlayerSettings.con has the game's made-up Sound.con: it is replaced }
+  Broken := not FileExists(Dir + 'SinglePlayerSettings.con');
+  if Broken then Log('The profile ' + Profile + ' is incomplete - adding the files it is missing');
+  FillProfileFile(Dir + 'SinglePlayerSettings.con', Def + 'SinglePlayerSettings.con', Tpl + 'SinglePlayerSettings.con', False);
+  FillProfileFile(Dir + 'Sound.con', Def + 'Sound.con', Tpl + 'SoundHigh.con', Broken);
+  FillProfileFile(Dir + 'GeneralOptions.con', Def + 'GeneralOptions.con', Tpl + 'GeneralOptionsHigh.con', False);
+  FillProfileFile(Dir + 'Video.con', Def + 'Video.con', Tpl + 'VideoHigh.con', False);
+  FillProfileFile(Dir + 'VideoCustom.con', Def + 'VideoCustom.con', Tpl + 'VideoCustom.con', False);
+  FillProfileFile(Dir + 'Controls\Common.con', Def + 'Controls\Common.con', Tpl + 'Controls\Common.con', False);
+  FillProfileFile(Dir + 'Controls\Infantry.con', Def + 'Controls\Infantry.con', Tpl + 'Controls\Infantry.con', False);
+  FillProfileFile(Dir + 'Controls\Land.con', Def + 'Controls\Land.con', Tpl + 'Controls\Land.con', False);
+  FillProfileFile(Dir + 'Controls\Air.con', Def + 'Controls\Air.con', Tpl + 'Controls\Air.con', False);
+end;
+
 { After the files are installed: copies the profile the game starts with to Profiles\<name> (a profile with that
-  name that is already there is kept as it is), sets the player name in it and makes it the one the game starts with }
+  name that is already there is kept as it is, apart from the files it is missing), sets the player name in it and makes
+  it the one the game starts with. Before the game's first start there is no Custom yet: the copy is of Profiles\Default }
 procedure ApplyPlayerName;
 var
   Game, Settings, OldProfile, NewProfile, Options: String;
@@ -1752,9 +1809,15 @@ begin
   OldProfile := ActiveProfile(Game);
   NewProfile := PlayerProfileDir('');
   if not DirExists(Settings + 'Profiles\' + NewProfile) then begin
-    Log('Creating the profile ' + NewProfile + ' from ' + OldProfile);
-    CopyDir(Settings + 'Profiles\' + OldProfile, Settings + 'Profiles\' + NewProfile);
+    if DirExists(Settings + 'Profiles\' + OldProfile) then begin
+      Log('Creating the profile ' + NewProfile + ' from ' + OldProfile);
+      CopyDir(Settings + 'Profiles\' + OldProfile, Settings + 'Profiles\' + NewProfile);
+    end else begin
+      Log('Creating the profile ' + NewProfile + ' from Default (' + OldProfile + ' is not there yet)');
+      CopyDir(Settings + 'Profiles\Default', Settings + 'Profiles\' + NewProfile);
+    end;
   end;
+  CompleteProfile(Settings, NewProfile);
   Options := Settings + 'Profiles\' + NewProfile + '\GeneralOptions.con';
   if ConValue(Options, 'game.setPlayerName') <> '' then
     SetConLine(Options, 'game.setPlayerName', 'game.setPlayerName "' + PlayerName + '"')
@@ -1898,15 +1961,16 @@ begin
     L('    DXVK {#Ver_dxvk} first, then DXVK {#Ver_dxvk2} (for older graphics cards), otherwise') +
     L('    dgVoodoo2. A game folder that already runs dgVoodoo2 keeps it.') +
     L('') +
-    L('  HRTF 3D audio - DSOAL + OpenAL Soft, developed by Chris Robinson (kcat)') +
-    L('    https://github.com/kcat/dsoal') +
-    L('    https://github.com/kcat/openal-soft') +
-    L('') +
     L('  DirectX End-User Runtime (June 2010) and Visual C++ Redistributable - Microsoft') +
     L('') +
     L('  Windows DirectPlay is enabled, as BF1942 needs it on modern Windows.') +
     L('') +
-    H('OPTIONAL (choose Custom installation on the Select Components page)');
+    H('OPTIONAL (choose Custom installation on the Select Components page)') +
+    L('  HRTF 3D audio - DSOAL + OpenAL Soft, developed by Chris Robinson (kcat)') +
+    L('    https://github.com/kcat/dsoal') +
+    L('    https://github.com/kcat/openal-soft') +
+    L('    3D positional audio. Ticked unless you untick it; BF1942 Options turns it on or off later.') +
+    L('');
 #if Has_bobsiren
   S := S + L('  Battle of Britain - disable siren - created by Nicole @ MoonGamers') +
     L('    The Battle of Britain map without the air raid siren.') + L('');
@@ -2094,14 +2158,22 @@ begin
   Result := IntToStr(FolderKind);
 end;
 
-{ Running Setup again with Borderless1942 or the Compatibility Profile unticked turns them off, as BF1942 Options
-  does: they are in the game folder by now, and nothing else would remove them }
+{ Running Setup again with 3D audio, Borderless1942 or the Compatibility Profile unticked turns them off, as BF1942
+  Options does: they are in the game folder by now, and nothing else would remove them }
 procedure RemoveUnselectedExtras;
 var
   Path, Cmd: String;
   Code: Integer;
   Shell, Lnk: Variant;
 begin
+  { DSOAL is dsound_next.dll behind BF42++'s dsound.dll, with its OpenAL driver. alsoft.ini stays, with the player's
+    settings, as in BF1942 Options }
+  if not WizardIsComponentSelected('hrtf') and
+     (FileExists(ExpandConstant('{app}\dsound_next.dll')) or FileExists(ExpandConstant('{app}\dsoal-aldrv.dll'))) then begin
+    Log('3D audio is unticked - removing DSOAL');
+    DeleteFile(ExpandConstant('{app}\dsound_next.dll'));
+    DeleteFile(ExpandConstant('{app}\dsoal-aldrv.dll'));
+  end;
 #if Has_borderless1942
   Path := ExpandConstant('{app}\Borderless1942.exe');
   if IsWin64 and FileExists(Path) and not WizardIsComponentSelected('borderless') then begin
@@ -2173,6 +2245,8 @@ begin
     ForceDirectories(ExpandConstant('{app}\Options'));
     SaveStringToFile(ExpandConstant('{app}\Options\WholeFolder.txt'), WholeFolderValue(''), False);
     ApplyPlayerName;
+    { Also mends a profile an earlier Setup made incomplete, when no player name is set this time }
+    CompleteProfile(SettingsDir(ExpandConstant('{app}')), ActiveProfile(ExpandConstant('{app}')));
     ConfigureDisplayMode;
     { Also when Borderless1942.exe is already there (turned on in BF1942 Options, or by an earlier install):
       installing over it puts the game's own VideoDefault.con back, which would make the game fullscreen again }
